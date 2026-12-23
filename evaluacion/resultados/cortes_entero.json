@@ -1,0 +1,559 @@
+{
+  "total": 107,
+  "en_primero": 61,
+  "en_primeros_5": 105,
+  "fallas": [
+    {
+      "id": "Q105",
+      "pregunta": "¿Cuántas personas deben estar presentes en un retiro de efectivo en una tienda formato Carretera?",
+      "correcto": "retiro_carretera_v3.md",
+      "encontrados": [
+        "retiro_carretera_v1.md",
+        "retiro_carretera_v3.md",
+        "retiro_carretera_v2.md",
+        "retiro_express_v3.md",
+        "retiro_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q146",
+      "pregunta": "¿Cada cuántos meses se repone el uniforme en una tienda formato Urbana?",
+      "correcto": "uniforme_urbana_v3.md",
+      "encontrados": [
+        "uniforme_urbana_v1.md",
+        "uniforme_urbana_v2.md",
+        "uniforme_urbana_v3.md",
+        "devoluciones_urbana_v2.md",
+        "devoluciones_urbana_v3.md"
+      ]
+    },
+    {
+      "id": "Q003",
+      "pregunta": "¿Con cuántas horas de aviso se pide un cambio de turno en una tienda formato Express?",
+      "correcto": "turnos_express_v3.md",
+      "encontrados": [
+        "turnos_express_v2.md",
+        "turnos_express_v1.md",
+        "turnos_express_v3.md",
+        "precios_express_v2.md",
+        "precios_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q171",
+      "pregunta": "¿En cuántos minutos hay que enviar el cuadre después del cierre en una tienda formato Aeropuerto?",
+      "correcto": "cierre_aeropuerto_v3.md",
+      "encontrados": [
+        "cierre_aeropuerto_v2.md",
+        "cierre_aeropuerto_v3.md",
+        "cierre_aeropuerto_v1.md",
+        "apertura_aeropuerto_v3.md",
+        "apertura_aeropuerto_v2.md"
+      ]
+    },
+    {
+      "id": "Q165",
+      "pregunta": "¿Qué compensación máxima puede dar la tienda sin pedir aprobación en una tienda formato Aeropuerto?",
+      "correcto": "reclamos_aeropuerto_v3.md",
+      "encontrados": [
+        "promos_aeropuerto_v3.md",
+        "promos_aeropuerto_v1.md",
+        "promos_aeropuerto_v2.md",
+        "devoluciones_aeropuerto_v1.md",
+        "devoluciones_aeropuerto_v2.md"
+      ]
+    },
+    {
+      "id": "Q151",
+      "pregunta": "¿Cuántas horas dura la inducción de una persona nueva en una tienda formato Urbana?",
+      "correcto": "capacitacion_urbana_v3.md",
+      "encontrados": [
+        "capacitacion_urbana_v1.md",
+        "capacitacion_urbana_v3.md",
+        "capacitacion_urbana_v2.md",
+        "capacitacion_express_v3.md",
+        "capacitacion_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q168",
+      "pregunta": "¿Cuántos simulacros de evacuación se hacen al año en una tienda formato Aeropuerto?",
+      "correcto": "emergencia_aeropuerto_v3.md",
+      "encontrados": [
+        "emergencia_aeropuerto_v2.md",
+        "emergencia_aeropuerto_v1.md",
+        "emergencia_aeropuerto_v3.md",
+        "retiro_aeropuerto_v3.md",
+        "retiro_aeropuerto_v2.md"
+      ]
+    },
+    {
+      "id": "Q054",
+      "pregunta": "¿Cuántas promociones se pueden usar en una misma boleta en una tienda formato Carretera?",
+      "correcto": "promos_carretera_v3.md",
+      "encontrados": [
+        "promos_carretera_v1.md",
+        "promos_carretera_v3.md",
+        "promos_carretera_v2.md",
+        "promos_urbana_v1.md",
+        "uniforme_carretera_v3.md"
+      ]
+    },
+    {
+      "id": "Q125",
+      "pregunta": "¿Cuántos simulacros de evacuación se hacen al año en una tienda formato Express?",
+      "correcto": "emergencia_express_v3.md",
+      "encontrados": [
+        "emergencia_express_v2.md",
+        "emergencia_express_v1.md",
+        "emergencia_express_v3.md",
+        "retiro_express_v2.md",
+        "emergencia_urbana_v1.md"
+      ]
+    },
+    {
+      "id": "Q074",
+      "pregunta": "¿Cada cuántos días se cambia la contraseña de la caja en una tienda formato Urbana?",
+      "correcto": "ti_urbana_v3.md",
+      "encontrados": [
+        "ti_urbana_v2.md",
+        "ti_urbana_v1.md",
+        "ti_urbana_v3.md",
+        "cierre_urbana_v3.md",
+        "precios_urbana_v1.md"
+      ]
+    },
+    {
+      "id": "Q057",
+      "pregunta": "¿Con cuántos días mínimos de vida útil se reciben los perecibles en una tienda formato Carretera?",
+      "correcto": "recepcion_carretera_v3.md",
+      "encontrados": [
+        "recepcion_carretera_v1.md",
+        "recepcion_carretera_v3.md",
+        "recepcion_carretera_v2.md",
+        "sandwich_carretera_v3.md",
+        "sandwich_carretera_v1.md"
+      ]
+    },
+    {
+      "id": "Q159",
+      "pregunta": "¿Cuántos días tiene un cliente para devolver un producto en una tienda formato Urbana?",
+      "correcto": "devoluciones_urbana_v3.md",
+      "encontrados": [
+        "devoluciones_urbana_v2.md",
+        "devoluciones_urbana_v3.md",
+        "devoluciones_urbana_v1.md",
+        "reclamos_urbana_v2.md",
+        "reclamos_urbana_v1.md"
+      ]
+    },
+    {
+      "id": "Q072",
+      "pregunta": "¿Qué diferencia de caja se tolera sin levantar informe en una tienda formato Aeropuerto?",
+      "correcto": "cierre_aeropuerto_v3.md",
+      "encontrados": [
+        "cierre_aeropuerto_v2.md",
+        "apertura_aeropuerto_v3.md",
+        "cierre_aeropuerto_v3.md",
+        "apertura_aeropuerto_v1.md",
+        "devoluciones_aeropuerto_v1.md"
+      ]
+    },
+    {
+      "id": "Q157",
+      "pregunta": "¿Cuántas horas puede estar en vitrina un sándwich ya preparado en una tienda formato Aeropuerto?",
+      "correcto": "sandwich_aeropuerto_v3.md",
+      "encontrados": [
+        "sandwich_aeropuerto_v2.md",
+        "sandwich_aeropuerto_v3.md",
+        "sandwich_aeropuerto_v1.md",
+        "sandwich_express_v3.md",
+        "sandwich_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q079",
+      "pregunta": "¿Qué porcentaje de diferencia se acepta entre lo recibido y la orden de compra en una tienda formato Carretera?",
+      "correcto": "recepcion_carretera_v3.md",
+      "encontrados": [
+        "recepcion_carretera_v1.md",
+        "recepcion_carretera_v3.md",
+        "recepcion_carretera_v2.md",
+        "devoluciones_carretera_v3.md",
+        "devoluciones_carretera_v2.md"
+      ]
+    },
+    {
+      "id": "Q004",
+      "pregunta": "¿Qué diferencia de caja se tolera sin levantar informe en una tienda formato Express?",
+      "correcto": "cierre_express_v3.md",
+      "encontrados": [
+        "cierre_express_v2.md",
+        "cierre_express_v3.md",
+        "cierre_express_v1.md",
+        "devoluciones_express_v3.md",
+        "apertura_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q160",
+      "pregunta": "¿Cuántos cambios de turno se permiten al mes en una tienda formato Express?",
+      "correcto": "turnos_express_v3.md",
+      "encontrados": [
+        "turnos_express_v2.md",
+        "turnos_express_v1.md",
+        "turnos_express_v3.md",
+        "precios_express_v1.md",
+        "precios_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q026",
+      "pregunta": "¿Cada cuántas horas se limpia la máquina de café en una tienda formato Urbana?",
+      "correcto": "cafe_urbana_v3.md",
+      "encontrados": [
+        "cafe_urbana_v2.md",
+        "cafe_urbana_v3.md",
+        "cafe_urbana_v1.md",
+        "limpieza_urbana_v2.md",
+        "limpieza_urbana_v1.md"
+      ]
+    },
+    {
+      "id": "Q154",
+      "pregunta": "¿Qué porcentaje de diferencia se acepta entre lo recibido y la orden de compra en una tienda formato Urbana?",
+      "correcto": "recepcion_urbana_v3.md",
+      "encontrados": [
+        "recepcion_urbana_v1.md",
+        "recepcion_urbana_v3.md",
+        "devoluciones_urbana_v3.md",
+        "devoluciones_urbana_v2.md",
+        "devoluciones_urbana_v1.md"
+      ]
+    },
+    {
+      "id": "Q085",
+      "pregunta": "¿Con qué porcentaje se aprueba la prueba de inducción en una tienda formato Urbana?",
+      "correcto": "capacitacion_urbana_v3.md",
+      "encontrados": [
+        "capacitacion_urbana_v1.md",
+        "capacitacion_urbana_v3.md",
+        "capacitacion_urbana_v2.md",
+        "recepcion_urbana_v1.md",
+        "recepcion_urbana_v3.md"
+      ]
+    },
+    {
+      "id": "Q056",
+      "pregunta": "¿Qué compensación máxima puede dar la tienda sin pedir aprobación en una tienda formato Carretera?",
+      "correcto": "reclamos_carretera_v3.md",
+      "encontrados": [
+        "reclamos_carretera_v2.md",
+        "promos_carretera_v3.md",
+        "reclamos_carretera_v1.md",
+        "promos_carretera_v2.md",
+        "reclamos_carretera_v3.md"
+      ]
+    },
+    {
+      "id": "Q062",
+      "pregunta": "¿Cuántos productos se cuentan en el conteo diario rotativo en una tienda formato Urbana?",
+      "correcto": "inventario_urbana_v3.md",
+      "encontrados": [
+        "inventario_urbana_v2.md",
+        "inventario_urbana_v1.md",
+        "inventario_urbana_v3.md",
+        "inventario_express_v2.md",
+        "inventario_express_v3.md"
+      ]
+    },
+    {
+      "id": "Q083",
+      "pregunta": "¿Con cuántos minutos de anticipación llega el equipo antes de abrir en una tienda formato Express?",
+      "correcto": "apertura_express_v3.md",
+      "encontrados": [
+        "apertura_express_v1.md",
+        "apertura_express_v2.md",
+        "apertura_express_v3.md",
+        "capacitacion_express_v3.md",
+        "delivery_express_v3.md"
+      ]
+    },
+    {
+      "id": "Q127",
+      "pregunta": "¿Con cuánto fondo inicial parte cada caja en una tienda formato Express?",
+      "correcto": "apertura_express_v3.md",
+      "encontrados": [
+        "apertura_express_v2.md",
+        "apertura_express_v1.md",
+        "apertura_express_v3.md",
+        "retiro_express_v3.md",
+        "retiro_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q128",
+      "pregunta": "¿A cuántos metros de la tienda está el punto de encuentro en una tienda formato Carretera?",
+      "correcto": "emergencia_carretera_v3.md",
+      "encontrados": [
+        "apertura_carretera_v3.md",
+        "apertura_carretera_v2.md",
+        "apertura_carretera_v1.md",
+        "recepcion_carretera_v1.md",
+        "recepcion_carretera_v2.md"
+      ]
+    },
+    {
+      "id": "Q068",
+      "pregunta": "¿Cada cuántas horas se registra la temperatura de los equipos de frío en una tienda formato Urbana?",
+      "correcto": "frio_urbana_v3.md",
+      "encontrados": [
+        "frio_urbana_v1.md",
+        "frio_urbana_v2.md",
+        "frio_urbana_v3.md",
+        "precios_urbana_v3.md",
+        "precios_urbana_v2.md"
+      ]
+    },
+    {
+      "id": "Q143",
+      "pregunta": "¿Cuántos minutos se espera al repartidor antes de avisar a soporte en una tienda formato Aeropuerto?",
+      "correcto": "delivery_aeropuerto_v3.md",
+      "encontrados": [
+        "delivery_aeropuerto_v2.md",
+        "delivery_aeropuerto_v3.md",
+        "delivery_aeropuerto_v1.md",
+        "recepcion_aeropuerto_v2.md",
+        "recepcion_aeropuerto_v3.md"
+      ]
+    },
+    {
+      "id": "Q113",
+      "pregunta": "¿Cada cuántos meses se repone el uniforme en una tienda formato Carretera?",
+      "correcto": "uniforme_carretera_v3.md",
+      "encontrados": [
+        "uniforme_carretera_v2.md",
+        "uniforme_carretera_v3.md",
+        "uniforme_carretera_v1.md",
+        "limpieza_carretera_v2.md",
+        "limpieza_carretera_v1.md"
+      ]
+    },
+    {
+      "id": "Q117",
+      "pregunta": "¿Cada cuántos minutos se limpian los baños en una tienda formato Carretera?",
+      "correcto": "limpieza_carretera_v3.md",
+      "encontrados": [
+        "limpieza_carretera_v2.md",
+        "limpieza_carretera_v1.md",
+        "limpieza_carretera_v3.md",
+        "limpieza_urbana_v2.md",
+        "limpieza_urbana_v1.md"
+      ]
+    },
+    {
+      "id": "Q156",
+      "pregunta": "¿Cuántas promociones se pueden usar en una misma boleta en una tienda formato Urbana?",
+      "correcto": "promos_urbana_v3.md",
+      "encontrados": [
+        "promos_urbana_v1.md",
+        "promos_urbana_v3.md",
+        "promos_urbana_v2.md",
+        "promos_aeropuerto_v1.md",
+        "promos_aeropuerto_v2.md"
+      ]
+    },
+    {
+      "id": "Q164",
+      "pregunta": "¿En cuántas horas se responde un reclamo en una tienda formato Aeropuerto?",
+      "correcto": "reclamos_aeropuerto_v3.md",
+      "encontrados": [
+        "reclamos_aeropuerto_v1.md",
+        "reclamos_aeropuerto_v2.md",
+        "reclamos_aeropuerto_v3.md",
+        "delivery_aeropuerto_v3.md",
+        "delivery_aeropuerto_v1.md"
+      ]
+    },
+    {
+      "id": "Q169",
+      "pregunta": "¿Qué porcentaje de diferencia se acepta entre lo recibido y la orden de compra en una tienda formato Express?",
+      "correcto": "recepcion_express_v3.md",
+      "encontrados": [
+        "recepcion_express_v1.md",
+        "recepcion_express_v2.md",
+        "recepcion_express_v3.md",
+        "devoluciones_express_v3.md",
+        "devoluciones_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q037",
+      "pregunta": "¿Cada cuántas horas se limpia la máquina de café en una tienda formato Express?",
+      "correcto": "cafe_express_v3.md",
+      "encontrados": [
+        "cafe_express_v2.md",
+        "cafe_express_v1.md",
+        "cafe_express_v3.md",
+        "cafe_urbana_v3.md",
+        "limpieza_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q101",
+      "pregunta": "¿Hasta qué monto puede devolver un cajero sin llamar al supervisor en una tienda formato Express?",
+      "correcto": "devoluciones_express_v3.md",
+      "encontrados": [
+        "devoluciones_express_v1.md",
+        "devoluciones_express_v3.md",
+        "devoluciones_express_v2.md",
+        "retiro_express_v1.md",
+        "retiro_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q067",
+      "pregunta": "¿Cuántos simulacros de evacuación se hacen al año en una tienda formato Carretera?",
+      "correcto": "emergencia_carretera_v3.md",
+      "encontrados": [
+        "emergencia_carretera_v2.md",
+        "emergencia_carretera_v3.md",
+        "emergencia_carretera_v1.md",
+        "emergencia_urbana_v1.md",
+        "retiro_carretera_v1.md"
+      ]
+    },
+    {
+      "id": "Q130",
+      "pregunta": "¿Cuál es el mínimo de sándwiches que debe haber en vitrina en una tienda formato Urbana?",
+      "correcto": "sandwich_urbana_v3.md",
+      "encontrados": [
+        "sandwich_urbana_v2.md",
+        "sandwich_urbana_v3.md",
+        "sandwich_urbana_v1.md",
+        "sandwich_express_v3.md",
+        "sandwich_express_v1.md"
+      ]
+    },
+    {
+      "id": "Q027",
+      "pregunta": "¿Qué porcentaje de diferencia se acepta entre lo recibido y la orden de compra en una tienda formato Aeropuerto?",
+      "correcto": "recepcion_aeropuerto_v3.md",
+      "encontrados": [
+        "recepcion_aeropuerto_v1.md",
+        "devoluciones_aeropuerto_v1.md",
+        "devoluciones_aeropuerto_v3.md",
+        "devoluciones_aeropuerto_v2.md",
+        "recepcion_aeropuerto_v3.md"
+      ]
+    },
+    {
+      "id": "Q009",
+      "pregunta": "¿Cuántos minutos se espera al repartidor antes de avisar a soporte en una tienda formato Carretera?",
+      "correcto": "delivery_carretera_v3.md",
+      "encontrados": [
+        "delivery_carretera_v2.md",
+        "delivery_carretera_v1.md",
+        "delivery_carretera_v3.md",
+        "recepcion_carretera_v1.md",
+        "recepcion_carretera_v2.md"
+      ]
+    },
+    {
+      "id": "Q162",
+      "pregunta": "¿Cada cuántos minutos se limpian los baños en una tienda formato Urbana?",
+      "correcto": "limpieza_urbana_v3.md",
+      "encontrados": [
+        "limpieza_urbana_v1.md",
+        "limpieza_urbana_v2.md",
+        "limpieza_urbana_v3.md",
+        "limpieza_express_v3.md",
+        "limpieza_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q017",
+      "pregunta": "¿Cada cuántos meses se repone el uniforme en una tienda formato Express?",
+      "correcto": "uniforme_express_v3.md",
+      "encontrados": [
+        "uniforme_express_v1.md",
+        "uniforme_express_v2.md",
+        "uniforme_express_v3.md",
+        "devoluciones_express_v3.md",
+        "devoluciones_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q078",
+      "pregunta": "¿Cuántos simulacros de evacuación se hacen al año en una tienda formato Urbana?",
+      "correcto": "emergencia_urbana_v3.md",
+      "encontrados": [
+        "emergencia_urbana_v1.md",
+        "emergencia_urbana_v2.md",
+        "emergencia_urbana_v3.md",
+        "emergencia_aeropuerto_v2.md",
+        "emergencia_aeropuerto_v1.md"
+      ]
+    },
+    {
+      "id": "Q013",
+      "pregunta": "¿Con cuánto fondo inicial parte cada caja en una tienda formato Carretera?",
+      "correcto": "apertura_carretera_v3.md",
+      "encontrados": [
+        "apertura_carretera_v2.md",
+        "apertura_carretera_v3.md",
+        "apertura_carretera_v1.md",
+        "cierre_carretera_v3.md",
+        "retiro_carretera_v3.md"
+      ]
+    },
+    {
+      "id": "Q016",
+      "pregunta": "¿Cuál es el porcentaje máximo de merma mensual en una tienda formato Express?",
+      "correcto": "merma_express_v3.md",
+      "encontrados": [
+        "merma_express_v1.md",
+        "merma_express_v3.md",
+        "merma_express_v2.md",
+        "precios_express_v1.md",
+        "promos_express_v3.md"
+      ]
+    },
+    {
+      "id": "Q108",
+      "pregunta": "¿Cuántas poleras de uniforme recibe cada persona en una tienda formato Express?",
+      "correcto": "uniforme_express_v3.md",
+      "encontrados": [
+        "uniforme_express_v1.md",
+        "uniforme_express_v2.md",
+        "uniforme_express_v3.md",
+        "promos_express_v1.md",
+        "promos_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q152",
+      "pregunta": "¿Cuántos productos se cuentan en el conteo diario rotativo en una tienda formato Carretera?",
+      "correcto": "inventario_carretera_v3.md",
+      "encontrados": [
+        "inventario_carretera_v1.md",
+        "inventario_carretera_v2.md",
+        "inventario_carretera_v3.md",
+        "inventario_urbana_v2.md",
+        "inventario_express_v2.md"
+      ]
+    },
+    {
+      "id": "Q007",
+      "pregunta": "¿En cuántas horas hay que registrar una merma en una tienda formato Express?",
+      "correcto": "merma_express_v3.md",
+      "encontrados": [
+        "merma_express_v2.md",
+        "merma_express_v3.md",
+        "merma_express_v1.md",
+        "merma_urbana_v3.md",
+        "precios_express_v1.md"
+      ]
+    }
+  ]
+}

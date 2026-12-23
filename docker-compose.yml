@@ -1,0 +1,20 @@
+# Base local para desarrollar, con las mismas versiones que la de AWS.
+# La clave es solo local: el puerto se abre únicamente en esta máquina.
+services:
+  base:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: rutasur
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: rutasur
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - datos_base:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rutasur"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  datos_base:

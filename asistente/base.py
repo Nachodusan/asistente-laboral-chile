@@ -1,0 +1,53 @@
+"""Guarda los pedazos en Postgres y busca los manuales más parecidos.
+
+La conexión sale de DATABASE_URL: cambiar de la base local a la de AWS no toca el código.
+"""
+import os
+
+import psycopg
+from dotenv import load_dotenv
+from pgvector import Vector
+from pgvector.psycopg import register_vector
+
+from asistente.embeddings import DIMENSIONES
+
+load_dotenv()
+
+TABLA = f"""
+CREATE TABLE IF NOT EXISTS pedazos (
+    id        bigserial PRIMARY KEY,
+    corte     text NOT NULL,
+    archivo   text NOT NULL,
+    posicion  int  NOT NULL,
+    texto     text NOT NULL,
+    embedding vector({DIMENSIONES}) NOT NULL,
+    UNIQUE (corte, archivo, posicion)
+)"""
+
+# La nota de un manual es la de su pedazo más parecido a la pregunta (<=> es distancia coseno).
+# Los empates se rompen con md5 para no favorecer siempre al mismo archivo.
+BUSQUEDA = """
+SELECT archivo FROM pedazos WHERE corte = %s
+GROUP BY archivo ORDER BY min(embedding <=> %s), md5(archivo) LIMIT %s"""
+
+
+def conectar():
+    con = psycopg.connect(os.environ["DATABASE_URL"])
+    con.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    register_vector(con)
+    con.execute(TABLA)
+    con.commit()
+    return con
+
+
+def guardar(con, corte, filas):
+    """Reemplaza todos los pedazos de un corte. Cada fila: (archivo, posicion, texto, embedding)."""
+    with con.transaction(), con.cursor() as cur:
+        cur.execute("DELETE FROM pedazos WHERE corte = %s", (corte,))
+        cur.executemany(
+            "INSERT INTO pedazos (corte, archivo, posicion, texto, embedding) VALUES (%s, %s, %s, %s, %s)",
+            [(corte, a, p, t, Vector(e)) for a, p, t, e in filas])
+
+
+def buscar_manuales(con, corte, embedding, cantidad):
+    return [f[0] for f in con.execute(BUSQUEDA, (corte, Vector(embedding), cantidad))]
