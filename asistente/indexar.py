@@ -16,7 +16,7 @@ TODOS = CORTES | CORTES_CON_ENCABEZADO
 
 def indexar(con, cortes=tuple(TODOS), embeber=crear_embeddings):
     manuales = {p.name: p.read_text(encoding="utf-8") for p in sorted(MANUALES.glob("*.md"))}
-    guardar_manuales(con, [leer_ficha(a, t) for a, t in manuales.items()])
+    guardar_manuales(con, [(*leer_ficha(a, t), t) for a, t in manuales.items()])
     for corte in cortes:
         pedazos = [(a, i, t) for a, texto in manuales.items() for i, t in enumerate(TODOS[corte](texto))]
         vectores = embeber([t for _, _, t in pedazos])

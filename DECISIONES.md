@@ -104,4 +104,7 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 | Las dos + Qwen3-Reranker-4B | 100% | 100% | unos 0,8 s |
 
 - **Límite:** con 107 preguntas, 99,1% y 100% se diferencian en una sola. Además, son las preguntas con las que ajusté, y nombran el tema casi con las mismas palabras que el manual, lo que favorece la búsqueda por palabras.
-- **Reranker:** pendiente de decidir.
+- **Reranker:** se queda, el chico (`Qwen3-Reranker-0.6B`).
+- **Por qué (lo que dije yo):** lo preferí así. La recomendación era dejarlo afuera, porque arregla una sola pregunta de 107. El motivo está pendiente.
+- **Si el reranker falla,** la búsqueda sigue con el orden que tenía.
+- **Tiempo de la búsqueda completa:** de 1,55 s a 0,80 s por pregunta (mediana) al reusar las conexiones. De a una: 0,31 s el embedding, 0,01 s la base local y 0,36 s el reranker.

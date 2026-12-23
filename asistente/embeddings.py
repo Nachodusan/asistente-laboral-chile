@@ -1,6 +1,7 @@
 """Convierte textos en embeddings con bge-m3, por la API de DeepInfra."""
 import os
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -13,11 +14,17 @@ EN_PARALELO = 6
 load_dotenv()
 
 
-def crear_embeddings(textos):
+@cache
+def cliente_deepinfra():
+    """Un solo cliente para todo el programa: reusar la conexión ahorra tiempo en cada pregunta."""
     clave = os.environ.get("DEEPINFRA_API_KEY")
     if not clave:
         raise SystemExit("Falta DEEPINFRA_API_KEY en el archivo .env")
-    cliente = OpenAI(api_key=clave, base_url="https://api.deepinfra.com/v1/openai")
+    return OpenAI(api_key=clave, base_url="https://api.deepinfra.com/v1/openai")
+
+
+def crear_embeddings(textos):
+    cliente = cliente_deepinfra()
 
     def pedir(lote):
         r = cliente.embeddings.create(model=MODELO, input=lote, encoding_format="float")

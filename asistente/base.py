@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS manuales (
     titulo  text NOT NULL,
     formato text NOT NULL,
     version int  NOT NULL,
-    vigente boolean NOT NULL
+    vigente boolean NOT NULL,
+    texto   text NOT NULL
 )"""
 
 # La nota de un manual es la de su pedazo más parecido a la pregunta (<=> es distancia coseno).
@@ -78,10 +79,16 @@ def guardar(con, corte, filas):
 
 
 def guardar_manuales(con, filas):
-    """Cada fila: (archivo, titulo, formato, version, vigente)."""
+    """Cada fila: (archivo, titulo, formato, version, vigente, texto)."""
     with con.transaction(), con.cursor() as cur:
         cur.execute("DELETE FROM manuales")
-        cur.executemany("INSERT INTO manuales VALUES (%s, %s, %s, %s, %s)", filas)
+        cur.executemany("INSERT INTO manuales VALUES (%s, %s, %s, %s, %s, %s)", filas)
+
+
+def leer_manuales(con, archivos):
+    """Devuelve {archivo: texto} en el mismo orden pedido."""
+    textos = dict(con.execute("SELECT archivo, texto FROM manuales WHERE archivo = ANY(%s)", (archivos,)))
+    return {a: textos[a] for a in archivos}
 
 
 def buscar_manuales(con, corte, embedding, cantidad, solo_vigentes=False, formato=None):

@@ -3,18 +3,16 @@
 Uso: uv run python -m evaluacion.comparar_fusion
 """
 import json
-import os
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import httpx
-
 from asistente.base import buscar_manuales, buscar_por_palabras, conectar
-from asistente.buscar import CORTE, buscar
+from asistente.buscar import CORTE, buscar_sin_reranker as buscar
 from asistente.embeddings import crear_embeddings
 from asistente.indexar import MANUALES
+from asistente.reranker import puntuar
 from evaluacion.medir import cargar, medir
 
 DESTINO = Path(__file__).resolve().parent / "resultados" / "fusion.json"
@@ -26,19 +24,16 @@ def reordenar(modelo, candidatos):
     """Le pide al reranker una nota para cada candidato. Devuelve el orden nuevo y la demora mediana."""
     texto = {p.name: p.read_text(encoding="utf-8") for p in MANUALES.glob("*.md")}
     demoras = []
-    clave = os.environ["DEEPINFRA_API_KEY"]
-    with httpx.Client(headers={"Authorization": f"Bearer {clave}"}, timeout=60) as cliente:
-        def uno(pregunta):
-            archivos = candidatos[pregunta]
-            inicio = time.perf_counter()
-            r = cliente.post(f"https://api.deepinfra.com/v1/inference/{modelo}", json={
-                "queries": [pregunta] * len(archivos), "documents": [texto[a] for a in archivos]})
-            r.raise_for_status()
-            demoras.append(time.perf_counter() - inicio)
-            notas = dict(zip(archivos, r.json()["scores"], strict=True))
-            return pregunta, sorted(archivos, key=notas.get, reverse=True)
-        with ThreadPoolExecutor(6) as pool:
-            return dict(pool.map(uno, candidatos)), statistics.median(demoras)
+
+    def uno(pregunta):
+        archivos = candidatos[pregunta]
+        inicio = time.perf_counter()
+        notas = dict(zip(archivos, puntuar(pregunta, [texto[a] for a in archivos], modelo), strict=True))
+        demoras.append(time.perf_counter() - inicio)
+        return pregunta, sorted(archivos, key=notas.get, reverse=True)
+
+    with ThreadPoolExecutor(6) as pool:
+        return dict(pool.map(uno, candidatos)), statistics.median(demoras)
 
 
 def main():
