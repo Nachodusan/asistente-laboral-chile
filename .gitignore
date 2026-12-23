@@ -1,0 +1,30 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.tfvars
+
+# Terraform: el state puede guardar contraseñas en texto plano.
+# .terraform.lock.hcl NO se ignora: fija las versiones de los providers.
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Notas de trabajo personales
+prompt_ruta_sur.md
+
+# Datos de otros proyectos, regenerables con: python3 generador_ruta_sur.py
+# Sí se versionan manuales/, preguntas_eval.jsonl y resumen.json.
+datos_ruta_sur/ventas/
+datos_ruta_sur/facturas/
+datos_ruta_sur/facturas_verdad.jsonl
+datos_ruta_sur/*.csv

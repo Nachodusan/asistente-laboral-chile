@@ -1,0 +1,11 @@
+{
+  "semilla": 42,
+  "tiendas": 400,
+  "empleados": 6403,
+  "productos": 3000,
+  "manuales": 240,
+  "preguntas_eval": 180,
+  "facturas": 5000,
+  "facturas_con_problema": 602,
+  "lineas_de_venta": 2000000
+}
