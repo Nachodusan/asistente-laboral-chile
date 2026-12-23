@@ -24,11 +24,23 @@ CREATE TABLE IF NOT EXISTS pedazos (
     UNIQUE (corte, archivo, posicion)
 )"""
 
+TABLA_MANUALES = """
+CREATE TABLE IF NOT EXISTS manuales (
+    archivo text PRIMARY KEY,
+    titulo  text NOT NULL,
+    formato text NOT NULL,
+    version int  NOT NULL,
+    vigente boolean NOT NULL
+)"""
+
 # La nota de un manual es la de su pedazo más parecido a la pregunta (<=> es distancia coseno).
 # Los empates se rompen con md5 para no favorecer siempre al mismo archivo.
 BUSQUEDA = """
-SELECT archivo FROM pedazos WHERE corte = %s
-GROUP BY archivo ORDER BY min(embedding <=> %s), md5(archivo) LIMIT %s"""
+SELECT archivo FROM pedazos JOIN manuales USING (archivo)
+WHERE corte = %(corte)s
+  AND (vigente OR NOT %(solo_vigentes)s)
+  AND (%(formato)s::text IS NULL OR formato = %(formato)s)
+GROUP BY archivo ORDER BY min(embedding <=> %(embedding)s), md5(archivo) LIMIT %(cantidad)s"""
 
 
 def conectar():
@@ -36,6 +48,7 @@ def conectar():
     con.execute("CREATE EXTENSION IF NOT EXISTS vector")
     register_vector(con)
     con.execute(TABLA)
+    con.execute(TABLA_MANUALES)
     con.commit()
     return con
 
@@ -49,5 +62,14 @@ def guardar(con, corte, filas):
             [(corte, a, p, t, Vector(e)) for a, p, t, e in filas])
 
 
-def buscar_manuales(con, corte, embedding, cantidad):
-    return [f[0] for f in con.execute(BUSQUEDA, (corte, Vector(embedding), cantidad))]
+def guardar_manuales(con, filas):
+    """Cada fila: (archivo, titulo, formato, version, vigente)."""
+    with con.transaction(), con.cursor() as cur:
+        cur.execute("DELETE FROM manuales")
+        cur.executemany("INSERT INTO manuales VALUES (%s, %s, %s, %s, %s)", filas)
+
+
+def buscar_manuales(con, corte, embedding, cantidad, solo_vigentes=False, formato=None):
+    return [f[0] for f in con.execute(BUSQUEDA, {
+        "corte": corte, "embedding": Vector(embedding), "cantidad": cantidad,
+        "solo_vigentes": solo_vigentes, "formato": formato})]

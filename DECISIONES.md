@@ -49,3 +49,43 @@ Lo que figura como "lo que dije yo" sale de mis respuestas. Donde todavía no di
 
 - El login de AWS quedó trabado preguntando la región. Se resolvió configurándola antes con `aws configure set region`.
 - La primera región propuesta fue `us-east-1`, pero a esta cuenta le corresponde `us-east-2`.
+
+## Etapa 2. El medidor
+
+### 2026-12-23. Reparto de las preguntas
+
+- **Opciones:** ajustar con las 180; separar una parte para el examen final.
+- **Elegida:** 120 para ajustar (94 normales, 13 de inyección, 13 sin respuesta) y 60 guardadas, con semilla fija 42.
+- **Por qué (lo que dije yo):** pendiente.
+- **Números:** el medidor da 100% con un buscador tramposo y 0,9% / 2,8% con uno al azar. Mide 107 preguntas, porque las 13 sin respuesta no tienen manual correcto.
+- **Límite conocido:** 37 de los 45 manuales del examen también tienen una pregunta en el grupo de ajuste.
+
+## Etapa 3. Tres formas de cortar
+
+### 2026-12-23. Comparación de los cortes
+
+- **Mi apuesta antes de medir:** no hice ninguna.
+
+| Corte | Pedazos | Primero | Primeros 5 |
+|---|---|---|---|
+| Por párrafo | 2.420 | 18,7% | 72,0% |
+| Por sección | 1.210 | 23,4% | 68,2% |
+| Manual entero | 240 | 57,0% | 98,1% |
+
+- **Qué mostraron las fallas:** los pedazos sueltos no dicen de qué formato son. Con el manual entero, 44 de las 46 fallas eran una versión vieja del manual correcto.
+- **Qué le falta a cada pedazo (lo que dije yo):** de qué libro salió y de qué fecha es.
+
+## Etapa 4. Mejorar la búsqueda
+
+### 2026-12-23. Encabezado en cada pedazo y filtro de vigentes
+
+Porcentaje con el manual correcto en el primer lugar (entre los primeros 5):
+
+| Corte | Sin cambios | + encabezado | + solo vigentes | + los dos |
+|---|---|---|---|---|
+| Por párrafo | 18,7% (72,0%) | 63,6% (98,1%) | 58,9% (98,1%) | 96,3% (99,1%) |
+| Por sección | 23,4% (68,2%) | 61,7% (98,1%) | 57,0% (98,1%) | 96,3% (99,1%) |
+| Manual entero | 57,0% (98,1%) | ya lo incluye | 95,3% (99,1%) | igual |
+
+- **Filtrar además por formato:** no sumó nada cuando el pedazo ya tiene el encabezado (96,3% con y sin filtro).
+- **Corte elegido:** pendiente.
