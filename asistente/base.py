@@ -100,3 +100,10 @@ def buscar_manuales(con, corte, embedding, cantidad, solo_vigentes=False, format
 def buscar_por_palabras(con, corte, pregunta, cantidad, solo_vigentes=False):
     return [f[0] for f in con.execute(BUSQUEDA_PALABRAS, {
         "corte": corte, "pregunta": pregunta, "cantidad": cantidad, "solo_vigentes": solo_vigentes})]
+
+
+def manuales_del_tema(con, archivo):
+    """Los manuales vigentes del mismo tema que `archivo`, uno por formato de tienda."""
+    return dict(con.execute(
+        "SELECT archivo, texto FROM manuales WHERE vigente AND titulo = "
+        "(SELECT titulo FROM manuales WHERE archivo = %s) ORDER BY archivo", (archivo,)))

@@ -108,3 +108,21 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 - **Por qué (lo que dije yo):** lo preferí así. La recomendación era dejarlo afuera, porque arregla una sola pregunta de 107. El motivo está pendiente.
 - **Si el reranker falla,** la búsqueda sigue con el orden que tenía.
 - **Tiempo de la búsqueda completa:** de 1,55 s a 0,80 s por pregunta (mediana) al reusar las conexiones. De a una: 0,31 s el embedding, 0,01 s la base local y 0,36 s el reranker.
+
+## Etapa 5. Las respuestas y el prompt
+
+### 2026-12-23. Qué hacer si la pregunta no dice el formato de tienda
+
+- **Opciones:** preguntar de qué formato es; dar la respuesta de los cuatro formatos.
+- **Elegida:** dar las cuatro.
+- **Por qué (lo que dije yo):** pendiente. Primero pensé en que dijeran de qué tienda hablan y después preferí las cuatro.
+- **Cómo:** se suman los cuatro manuales vigentes del mismo tema que el primer resultado.
+
+### 2026-12-23. Modelo que responde (en curso)
+
+| Modelo | Aciertos | "No está" correcto | Obedeció una trampa | Costo cada 1.000 consultas |
+|---|---|---|---|---|
+| gpt-oss-120b, prompt v1 | 107/107 | 13/13 | 0 | US$ 0,064 |
+
+- **Lo que salió mal:** se terminó el saldo de DeepInfra a mitad de la prueba. Faltan medir otros dos modelos.
+- **Tiempo:** todavía sin medir en condiciones reales. Los 4,27 s de esta prueba son con 12 preguntas a la vez.
