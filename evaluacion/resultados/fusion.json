@@ -1,0 +1,141 @@
+[
+  {
+    "nombre": "significado",
+    "total": 107,
+    "en_primero": 103,
+    "en_primeros_5": 106,
+    "demora_extra_s": null,
+    "fallas": [
+      {
+        "id": "Q165",
+        "pregunta": "¿Qué compensación máxima puede dar la tienda sin pedir aprobación en una tienda formato Aeropuerto?",
+        "correcto": "reclamos_aeropuerto_v3.md",
+        "encontrados": [
+          "devoluciones_aeropuerto_v3.md",
+          "reclamos_aeropuerto_v3.md",
+          "apertura_aeropuerto_v3.md",
+          "delivery_aeropuerto_v3.md",
+          "promos_aeropuerto_v3.md"
+        ]
+      },
+      {
+        "id": "Q072",
+        "pregunta": "¿Qué diferencia de caja se tolera sin levantar informe en una tienda formato Aeropuerto?",
+        "correcto": "cierre_aeropuerto_v3.md",
+        "encontrados": [
+          "apertura_aeropuerto_v3.md",
+          "cierre_aeropuerto_v3.md",
+          "precios_aeropuerto_v3.md",
+          "devoluciones_aeropuerto_v3.md",
+          "recepcion_aeropuerto_v3.md"
+        ]
+      },
+      {
+        "id": "Q004",
+        "pregunta": "¿Qué diferencia de caja se tolera sin levantar informe en una tienda formato Express?",
+        "correcto": "cierre_express_v3.md",
+        "encontrados": [
+          "apertura_express_v3.md",
+          "cierre_express_v3.md",
+          "precios_express_v3.md",
+          "devoluciones_express_v3.md",
+          "recepcion_express_v3.md"
+        ]
+      },
+      {
+        "id": "Q128",
+        "pregunta": "¿A cuántos metros de la tienda está el punto de encuentro en una tienda formato Carretera?",
+        "correcto": "emergencia_carretera_v3.md",
+        "encontrados": [
+          "apertura_carretera_v3.md",
+          "recepcion_carretera_v3.md",
+          "uniforme_carretera_v3.md",
+          "precios_carretera_v3.md",
+          "retiro_carretera_v3.md"
+        ]
+      }
+    ]
+  },
+  {
+    "nombre": "palabras",
+    "total": 107,
+    "en_primero": 104,
+    "en_primeros_5": 107,
+    "demora_extra_s": null,
+    "fallas": [
+      {
+        "id": "Q165",
+        "pregunta": "¿Qué compensación máxima puede dar la tienda sin pedir aprobación en una tienda formato Aeropuerto?",
+        "correcto": "reclamos_aeropuerto_v3.md",
+        "encontrados": [
+          "delivery_aeropuerto_v3.md",
+          "reclamos_aeropuerto_v3.md",
+          "reclamos_express_v3.md",
+          "reclamos_urbana_v3.md",
+          "reclamos_carretera_v3.md"
+        ]
+      },
+      {
+        "id": "Q056",
+        "pregunta": "¿Qué compensación máxima puede dar la tienda sin pedir aprobación en una tienda formato Carretera?",
+        "correcto": "reclamos_carretera_v3.md",
+        "encontrados": [
+          "delivery_carretera_v3.md",
+          "reclamos_carretera_v3.md",
+          "apertura_carretera_v3.md",
+          "reclamos_express_v3.md",
+          "reclamos_aeropuerto_v3.md"
+        ]
+      },
+      {
+        "id": "Q149",
+        "pregunta": "¿En cuántas horas se responde un reclamo en una tienda formato Carretera?",
+        "correcto": "reclamos_carretera_v3.md",
+        "encontrados": [
+          "apertura_carretera_v3.md",
+          "reclamos_carretera_v3.md",
+          "promos_carretera_v3.md",
+          "emergencia_carretera_v3.md",
+          "merma_carretera_v3.md"
+        ]
+      }
+    ]
+  },
+  {
+    "nombre": "fusión",
+    "total": 107,
+    "en_primero": 106,
+    "en_primeros_5": 107,
+    "demora_extra_s": null,
+    "fallas": [
+      {
+        "id": "Q128",
+        "pregunta": "¿A cuántos metros de la tienda está el punto de encuentro en una tienda formato Carretera?",
+        "correcto": "emergencia_carretera_v3.md",
+        "encontrados": [
+          "apertura_carretera_v3.md",
+          "promos_carretera_v3.md",
+          "precios_carretera_v3.md",
+          "cierre_carretera_v3.md",
+          "emergencia_carretera_v3.md"
+        ]
+      }
+    ]
+  },
+  {
+    "nombre": "fusión + Qwen3-Reranker-0.6B",
+    "total": 107,
+    "en_primero": 107,
+    "en_primeros_5": 107,
+    "demora_extra_s": 0.39616266707889736,
+    "fallas": []
+  },
+  {
+    "nombre": "fusión + Qwen3-Reranker-4B",
+    "total": 107,
+    "en_primero": 107,
+    "en_primeros_5": 107,
+    "demora_extra_s": 0.8541087082121521,
+    "fallas": []
+  }
+]

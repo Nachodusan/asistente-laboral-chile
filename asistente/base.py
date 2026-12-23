@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS pedazos (
     posicion  int  NOT NULL,
     texto     text NOT NULL,
     embedding vector({DIMENSIONES}) NOT NULL,
+    palabras  tsvector GENERATED ALWAYS AS (to_tsvector('spanish', texto)) STORED,
     UNIQUE (corte, archivo, posicion)
 )"""
 
@@ -43,12 +44,26 @@ WHERE corte = %(corte)s
 GROUP BY archivo ORDER BY min(embedding <=> %(embedding)s), md5(archivo) LIMIT %(cantidad)s"""
 
 
+# Busca pedazos que compartan alguna palabra con la pregunta (OR), sin importar
+# plurales ni conjugaciones.
+BUSQUEDA_PALABRAS = """
+WITH consulta AS (
+    SELECT replace(plainto_tsquery('spanish', %(pregunta)s)::text, '&', '|')::tsquery AS q)
+SELECT archivo FROM consulta, pedazos JOIN manuales USING (archivo)
+WHERE corte = %(corte)s
+  AND (vigente OR NOT %(solo_vigentes)s)
+  AND palabras @@ q
+GROUP BY archivo ORDER BY max(ts_rank(palabras, q)) DESC, md5(archivo) LIMIT %(cantidad)s"""
+
+
 def conectar():
     con = psycopg.connect(os.environ["DATABASE_URL"])
     con.execute("CREATE EXTENSION IF NOT EXISTS vector")
     register_vector(con)
     con.execute(TABLA)
     con.execute(TABLA_MANUALES)
+    con.execute("ALTER TABLE pedazos ADD COLUMN IF NOT EXISTS palabras tsvector "
+                "GENERATED ALWAYS AS (to_tsvector('spanish', texto)) STORED")
     con.commit()
     return con
 
@@ -73,3 +88,8 @@ def buscar_manuales(con, corte, embedding, cantidad, solo_vigentes=False, format
     return [f[0] for f in con.execute(BUSQUEDA, {
         "corte": corte, "embedding": Vector(embedding), "cantidad": cantidad,
         "solo_vigentes": solo_vigentes, "formato": formato})]
+
+
+def buscar_por_palabras(con, corte, pregunta, cantidad, solo_vigentes=False):
+    return [f[0] for f in con.execute(BUSQUEDA_PALABRAS, {
+        "corte": corte, "pregunta": pregunta, "cantidad": cantidad, "solo_vigentes": solo_vigentes})]

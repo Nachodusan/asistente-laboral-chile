@@ -88,4 +88,20 @@ Porcentaje con el manual correcto en el primer lugar (entre los primeros 5):
 | Manual entero | 57,0% (98,1%) | ya lo incluye | 95,3% (99,1%) | igual |
 
 - **Filtrar además por formato:** no sumó nada cuando el pedazo ya tiene el encabezado (96,3% con y sin filtro).
-- **Corte elegido:** pendiente.
+- **Corte elegido:** por sección.
+- **Por qué (lo que dije yo):** acepté la recomendación, después de que me explicaran que las secciones siguen funcionando si los manuales crecen.
+
+### 2026-12-23. Búsqueda por palabras y reranker
+
+Sobre el corte por sección, con encabezado y solo vigentes:
+
+| Búsqueda | Primero | Primeros 5 | Demora extra |
+|---|---|---|---|
+| Por significado | 96,3% | 99,1% | |
+| Por palabras | 97,2% | 100% | |
+| Las dos juntas | 99,1% | 100% | |
+| Las dos + Qwen3-Reranker-0.6B | 100% | 100% | unos 0,4 s |
+| Las dos + Qwen3-Reranker-4B | 100% | 100% | unos 0,8 s |
+
+- **Límite:** con 107 preguntas, 99,1% y 100% se diferencian en una sola. Además, son las preguntas con las que ajusté, y nombran el tema casi con las mismas palabras que el manual, lo que favorece la búsqueda por palabras.
+- **Reranker:** pendiente de decidir.
