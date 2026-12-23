@@ -126,3 +126,11 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 
 - **Lo que salió mal:** se terminó el saldo de DeepInfra a mitad de la prueba. Faltan medir otros dos modelos.
 - **Tiempo:** todavía sin medir en condiciones reales. Los 4,27 s de esta prueba son con 12 preguntas a la vez.
+
+## Etapa 7. Publicarlo (adelantada en parte)
+
+### 2026-12-23. Página para mostrar el proyecto
+
+- **Qué hay:** una API en FastAPI, una página para preguntar y un panel de resultados. Por ahora solo en mi Mac.
+- **Sin saldo en DeepInfra:** la página sigue funcionando. Muestra respuestas grabadas de la medición o los manuales que coinciden por palabras, y siempre avisa cuál es el caso.
+- **Falta antes de publicar:** límite de consultas por persona, tope de gasto diario, Docker, GitHub Actions y EC2.

@@ -4,11 +4,13 @@ version = "0.1.0"
 description = "Asistente que responde preguntas sobre los manuales de Ruta Sur"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.4",
     "httpx>=0.29.0",
     "openai>=3.76.1",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
     "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [tool.uv]
@@ -20,5 +22,6 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.2",
     "pytest>=9.2.0",
 ]

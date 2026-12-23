@@ -19,7 +19,7 @@ def cliente_deepinfra():
     """Un solo cliente para todo el programa: reusar la conexión ahorra tiempo en cada pregunta."""
     clave = os.environ.get("DEEPINFRA_API_KEY")
     if not clave:
-        raise SystemExit("Falta DEEPINFRA_API_KEY en el archivo .env")
+        raise RuntimeError("Falta DEEPINFRA_API_KEY en el archivo .env")
     return OpenAI(api_key=clave, base_url="https://api.deepinfra.com/v1/openai")
 
 

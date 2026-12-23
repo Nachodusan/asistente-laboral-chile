@@ -58,15 +58,16 @@ GROUP BY archivo ORDER BY max(ts_rank(palabras, q)) DESC, md5(archivo) LIMIT %(c
 
 
 def conectar():
-    con = psycopg.connect(os.environ["DATABASE_URL"])
-    con.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    con = psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10)
     register_vector(con)
-    con.execute(TABLA)
-    con.execute(TABLA_MANUALES)
-    con.execute("ALTER TABLE pedazos ADD COLUMN IF NOT EXISTS palabras tsvector "
-                "GENERATED ALWAYS AS (to_tsvector('spanish', texto)) STORED")
-    con.commit()
     return con
+
+
+def preparar():
+    """Crea la extensión y las tablas si faltan. Solo lo usa el indexado."""
+    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as con:
+        for orden in ("CREATE EXTENSION IF NOT EXISTS vector", TABLA, TABLA_MANUALES):
+            con.execute(orden)
 
 
 def guardar(con, corte, filas):

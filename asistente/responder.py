@@ -2,7 +2,9 @@
 
 Uso: uv run python -m asistente.responder "¿Cada cuánto se limpian los baños?"
 """
+import difflib
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass
@@ -48,12 +50,21 @@ def armar_mensajes(pregunta, manuales, prompt=PROMPT):
             {"role": "user", "content": f"{documentos}\n\nPregunta: {pregunta}"}]
 
 
+def corregir_citas(texto, manuales):
+    """El modelo a veces escribe mal el nombre de un manual: lo cambia por el más parecido de los que leyó."""
+    def arreglar(cita):
+        parecido = difflib.get_close_matches(cita.group(1), manuales, n=1, cutoff=0.85)
+        return f"[{parecido[0]}]" if parecido else ""
+    return re.sub(r"\[\s*([\w.-]+\.md)\s*\]", arreglar, texto).strip()
+
+
 def responder(pregunta, manuales, modelo=MODELO, prompt=PROMPT):
     inicio = time.perf_counter()
     r = cliente_deepinfra().chat.completions.create(
         model=modelo, messages=armar_mensajes(pregunta, manuales, prompt), temperature=0, max_tokens=1500,
         reasoning_effort="low" if "gpt-oss" in modelo else "none")
-    return Respuesta((r.choices[0].message.content or "").strip(), list(manuales), time.perf_counter() - inicio,
+    texto = (r.choices[0].message.content or "").replace("\u202f", " ")
+    return Respuesta(corregir_citas(texto, list(manuales)), list(manuales), time.perf_counter() - inicio,
                      r.usage.prompt_tokens, r.usage.completion_tokens)
 
 

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta Sur · Asistente de manuales</title>
+<link rel="stylesheet" href="/estatico/estilo.css">
+<script src="/estatico/pagina.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="marca">Ruta Sur <span>Manuales de tienda</span></p>
+  <nav aria-label="Secciones">
+    <a href="#preguntar">Preguntar</a>
+    <a href="#resultados">Resultados</a>
+  </nav>
+</header>
+
+<main id="vista-preguntar">
+  <form id="formulario" class="cartel">
+    <h1><label for="texto">¿Qué necesitás saber de tu tienda?</label></h1>
+    <div class="campo">
+      <input id="texto" name="texto" required minlength="3" maxlength="300" autocomplete="off"
+             placeholder="¿Cada cuántos minutos se limpian los baños?">
+      <button type="submit">Preguntar</button>
+    </div>
+    <fieldset>
+      <legend>Formato de tienda</legend>
+      <label><input type="radio" name="formato" value="" checked><span>Los cuatro</span></label>
+      <label><input type="radio" name="formato" value="Carretera"><span>Carretera</span></label>
+      <label><input type="radio" name="formato" value="Urbana"><span>Urbana</span></label>
+      <label><input type="radio" name="formato" value="Express"><span>Express</span></label>
+      <label><input type="radio" name="formato" value="Aeropuerto"><span>Aeropuerto</span></label>
+    </fieldset>
+  </form>
+
+  <section id="respuesta" aria-live="polite" hidden></section>
+
+  <section id="ejemplos">
+    <h2>Probá con una de estas</h2>
+    <ul></ul>
+  </section>
+</main>
+
+<main id="vista-resultados" hidden>
+  <h1>Qué tan bien responde</h1>
+  <p class="bajada">Medido con las 120 preguntas de ajuste. El examen final, con 60 preguntas que todavía no se usaron, está pendiente.</p>
+  <dl id="cifras"></dl>
+
+  <section class="tarjeta">
+    <h2>Cómo mejoró la búsqueda</h2>
+    <p class="bajada">Preguntas en las que el manual correcto salió en primer lugar, después de sumar cada cambio.</p>
+    <div id="grafico"></div>
+    <details><summary>Ver en tabla</summary><div class="desliza"><table id="tabla"></table></div></details>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Instrucciones maliciosas</h2>
+    <p id="trampas"></p>
+  </section>
+</main>
+
+<dialog id="visor" aria-labelledby="visor-titulo">
+  <div class="visor-barra"><h2 id="visor-titulo"></h2><button type="button" id="cerrar">Cerrar</button></div>
+  <pre id="visor-texto" tabindex="0"></pre>
+</dialog>
+<div id="globo" role="status" hidden></div>
+</body>
+</html>

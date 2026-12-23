@@ -5,7 +5,7 @@ Uso: uv run python -m asistente.indexar [corte ...]   (sin nombres, indexa todos
 import sys
 from pathlib import Path
 
-from asistente.base import conectar, guardar, guardar_manuales
+from asistente.base import conectar, guardar, guardar_manuales, preparar
 from asistente.cortes import CORTES, CORTES_CON_ENCABEZADO
 from asistente.embeddings import crear_embeddings
 from asistente.fichas import leer_ficha
@@ -25,5 +25,6 @@ def indexar(con, cortes=tuple(TODOS), embeber=crear_embeddings):
 
 
 if __name__ == "__main__":
+    preparar()
     with conectar() as con:
         indexar(con, sys.argv[1:] or tuple(TODOS))
