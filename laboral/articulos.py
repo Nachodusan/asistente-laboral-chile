@@ -43,7 +43,7 @@ def sacar_notas(pagina: str, siguiente: int) -> tuple[list[str], int]:
 
 
 def es_encabezado_de_pagina(linea: str) -> bool:
-    return bool(re.fullmatch(r"\d*", linea) or re.fullmatch(r"\d*\s*direcci[óo]n del trabajo\s*\d*", linea, re.I)
+    return bool(re.fullmatch(r"[\d\s]*", linea) or re.fullmatch(r"\d*\s*direcci[óo]n del trabajo\s*\d*", linea, re.I)
                 or re.match(r"LIBRO [IVX]+ \S", linea) or re.match(r"Título [IVX]+: ", linea))
 
 

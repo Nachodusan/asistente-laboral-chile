@@ -1,5 +1,6 @@
 from laboral.articulos import clave, separar
 from laboral.bajar import leer_lista
+from laboral.partes import partes
 from laboral.preguntas import citados
 
 
@@ -51,3 +52,13 @@ Art. 183-B. La empresa principal será responsable.
 
 def test_misma_clave_para_distintas_escrituras():
     assert clave("183-J") == clave("183 J")
+
+
+def test_cada_causal_queda_en_su_parte():
+    articulo = {"articulo": "159", "ubicacion": "LIBRO > DE LA TERMINACIÓN", "texto":
+                "El contrato terminará en los siguientes casos:\n1.- Mutuo acuerdo.\n2.- Renuncia del trabajador, dando\naviso."}
+    assert partes(articulo) == [
+        "DE LA TERMINACIÓN. Artículo 159. El contrato terminará en los siguientes casos:",
+        "DE LA TERMINACIÓN. Artículo 159. El contrato terminará en los siguientes casos: [...] 1.- Mutuo acuerdo.",
+        "DE LA TERMINACIÓN. Artículo 159. El contrato terminará en los siguientes casos: [...] 2.- Renuncia del trabajador, dando aviso.",
+    ]

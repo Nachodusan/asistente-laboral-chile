@@ -166,3 +166,9 @@ Mismas 42 preguntas y 706 artículos. Yo esperaba 8 de cada 10 entre los primero
 - **Error en la pauta oficial:** las preguntas 129649 y 129650 citan el artículo 76, pero el tema está en el 76 bis, que la búsqueda puso primero. Con esa corrección serían 33 de 42 (79%). La tabla usa la pauta sin corregir.
 - **Límite:** el reranker solo ordena lo que recibe, y en 8 preguntas el artículo citado no estaba entre los primeros 20.
 - **Próximo intento:** separar los artículos largos en partes. La renuncia es un renglón del 159, que trata todas las causas de término.
+
+### 2026-12-23. Separar los artículos en partes: casi no cambia
+
+- **Cambio:** de 706 artículos enteros a 2.015 partes, una por inciso o número, con el capítulo y el comienzo del artículo.
+- **Resultado con todo junto y reranker:** 32 de 42 (76%) entre los primeros cinco, contra 31 (74%) con los artículos enteros. Yo esperaba 8 de cada 10. Una pregunta de diferencia no alcanza para decir que mejoró.
+- **Límite:** ya miré los errores de estas 42 preguntas varias veces. Seguir ajustando con ellas sería estudiar la prueba. Hacen falta preguntas nuevas.
