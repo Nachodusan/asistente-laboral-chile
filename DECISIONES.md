@@ -205,3 +205,9 @@ Yo esperaba 8 de cada 10 entre los primeros cinco. Dio 79%.
 - **Texto corregido:** había encabezados de página dentro de algunos artículos y los artículos 505 a 519 tenían mal el capítulo. Con todo corregido repetí la medición: sigue en 312 de 394 (79%).
 - **Página y medición:** usan los mismos modelos y pasos. Postgres ordena los casi empates un poco distinto; sin reranker dio 298 contra 300.
 - **Solo local:** no se publica hasta tener permiso para mostrar el texto.
+
+### 2026-12-24. Qué textos se publican
+
+- **Respuestas de la Dirección del Trabajo:** no se publican. Solo se usan en privado para medir; la página muestra los totales.
+- **Respuestas del asistente:** serán propias, redactadas a partir del artículo y con la cita a la vista.
+- **Texto de la ley:** pendiente cambiar el PDF de la Dirección del Trabajo, que prohíbe reproducirlo, por la versión de Ley Chile (Biblioteca del Congreso). Al cambiarlo hay que repetir la medición. Falta confirmar sus condiciones de uso.
