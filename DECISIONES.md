@@ -134,3 +134,12 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 - **Qué hay:** una API en FastAPI, una página para preguntar y un panel de resultados. Por ahora solo en mi Mac.
 - **Sin saldo en DeepInfra:** la página sigue funcionando. Muestra respuestas grabadas de la medición o los manuales que coinciden por palabras, y siempre avisa cuál es el caso.
 - **Falta antes de publicar:** límite de consultas por persona, tope de gasto diario, Docker, GitHub Actions y EC2.
+
+## Asistente laboral chileno
+
+### 2026-12-23. Cambiar los manuales ficticios por la ley laboral real
+
+- **Decisión:** el tema pasa a ser la ley laboral chilena. Ruta Sur queda como primera versión.
+- **Motivo:** "nadie me creería los resultados si yo mismo puse los datos ahí". Las preguntas y respuestas son de la Dirección del Trabajo.
+- **Prueba con 100 preguntas al azar de 1.690:** 43 citan el Código del Trabajo y en 42 el artículo existe en la edición del 11-12-2026.
+- **Permiso:** el PDF de la Dirección del Trabajo prohíbe reproducirlo. Los datos quedan fuera de git. Falta resolver de dónde sale el texto que se publique.
