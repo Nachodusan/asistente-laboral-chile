@@ -151,3 +151,18 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 - **Qué ayudó:** no premiar a los artículos largos (de 20 a 24 aciertos entre los primeros cinco).
 - **Por qué falla:** las preguntas no usan las palabras de la ley. "Vacaciones" es "feriado" en el Código.
 - **Pendiente:** búsqueda por significado y reranker. Los restos de notas al pie en 5 artículos se limpiaron el mismo día.
+
+### 2026-12-23. Buscar por significado, por palabras y con reranker
+
+Mismas 42 preguntas y 706 artículos. Yo esperaba 8 de cada 10 entre los primeros cinco.
+
+| Búsqueda | Primero | Primeros 5 | Primeros 20 |
+|---|---|---|---|
+| Palabras | 13 (31%) | 24 (57%) | 33 (79%) |
+| Significado | 22 (52%) | 28 (67%) | 34 (81%) |
+| Juntas | 16 (38%) | 29 (69%) | 34 (81%) |
+| Juntas + reranker | 22 (52%) | 31 (74%) | 34 (81%) |
+
+- **Error en la pauta oficial:** las preguntas 129649 y 129650 citan el artículo 76, pero el tema está en el 76 bis, que la búsqueda puso primero. Con esa corrección serían 33 de 42 (79%). La tabla usa la pauta sin corregir.
+- **Límite:** el reranker solo ordena lo que recibe, y en 8 preguntas el artículo citado no estaba entre los primeros 20.
+- **Próximo intento:** separar los artículos largos en partes. La renuncia es un renglón del 159, que trata todas las causas de término.
