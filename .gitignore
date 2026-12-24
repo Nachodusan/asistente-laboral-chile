@@ -28,3 +28,7 @@ datos_ruta_sur/ventas/
 datos_ruta_sur/facturas/
 datos_ruta_sur/facturas_verdad.jsonl
 datos_ruta_sur/*.csv
+
+# Contenido de la Dirección del Trabajo: no se publica hasta aclarar el permiso.
+# Se regenera con: uv run python -m laboral.bajar
+laboral/datos/
