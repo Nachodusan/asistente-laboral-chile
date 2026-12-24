@@ -172,3 +172,9 @@ Mismas 42 preguntas y 706 artículos. Yo esperaba 8 de cada 10 entre los primero
 - **Cambio:** de 706 artículos enteros a 2.015 partes, una por inciso o número, con el capítulo y el comienzo del artículo.
 - **Resultado con todo junto y reranker:** 32 de 42 (76%) entre los primeros cinco, contra 31 (74%) con los artículos enteros. Yo esperaba 8 de cada 10. Una pregunta de diferencia no alcanza para decir que mejoró.
 - **Límite:** ya miré los errores de estas 42 preguntas varias veces. Seguir ajustando con ellas sería estudiar la prueba. Hacen falta preguntas nuevas.
+
+### 2026-12-24. Todas las preguntas, y el examen apartado
+
+- **Datos:** 1.690 preguntas bajadas, 796 citan el Código y en 789 todos los artículos existen hoy.
+- **Artículos que ya no están:** 7 respuestas oficiales citan alguno que no aparece en el Código (314 bis, 374 bis, 18 ter, 2523 y 2524). Los dos últimos parecen ser del Código Civil.
+- **Separación:** mitad al examen, al azar. La regla quedó en git antes de terminar la descarga (87dc275). El examen se corre una sola vez.
