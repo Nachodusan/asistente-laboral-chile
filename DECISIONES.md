@@ -178,3 +178,21 @@ Mismas 42 preguntas y 706 artículos. Yo esperaba 8 de cada 10 entre los primero
 - **Datos:** 1.690 preguntas bajadas, 796 citan el Código y en 789 todos los artículos existen hoy.
 - **Artículos que ya no están:** 7 respuestas oficiales citan alguno que no aparece en el Código (314 bis, 374 bis, 18 ter, 2523 y 2524). Los dos últimos parecen ser del Código Civil.
 - **Separación:** mitad al examen, al azar. La regla quedó en git antes de terminar la descarga (87dc275). El examen se corre una sola vez.
+
+### 2026-12-24. La búsqueda con 394 preguntas de ajuste
+
+Yo esperaba 8 de cada 10 entre los primeros cinco. Dio 79%.
+
+| Búsqueda (artículos en partes) | Primero | Primeros 5 | Primeros 20 |
+|---|---|---|---|
+| Palabras | 160 (41%) | 254 (64%) | 323 (82%) |
+| Significado | 204 (52%) | 294 (75%) | 347 (88%) |
+| Juntas | 180 (46%) | 300 (76%) | 342 (87%) |
+| Juntas + reranker | 231 (59%) | 312 (79%) | 342 (87%) |
+
+- **Margen por azar:** unos 4 puntos para cada lado.
+- **Reranker:** se queda. Metió 20 preguntas entre las cinco primeras y sacó 8. Tarda cerca de 1,7 segundos por pregunta en la Mac.
+- **Partes o artículos enteros:** sin reranker y con las dos juntas, 300 contra 293. Me quedo con las partes, aunque la diferencia es chica.
+- **Errores:** 82. En 52 el artículo citado no llegó a los 20 que recibe el reranker; en 30 llegó, pero quedó del sexto puesto para abajo.
+- **Sin corregir la pauta:** se cuentan como errores también las citas oficiales que parecen equivocadas (129649 y 129650).
+- El examen de 395 no se tocó.

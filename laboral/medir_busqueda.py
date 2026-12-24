@@ -1,7 +1,9 @@
 """Compara palabras, significado, las dos juntas y con reranker, sobre las mismas preguntas.
 
 La nota de un artículo es la de su mejor pedazo.
-Uso: uv run --group local python -m laboral.medir_busqueda enteros|partes
+Uso: uv run --group local python -m laboral.medir_busqueda enteros|partes [rapido]
+
+Con "rapido" se saltea el reranker, que es lo que más tarda.
 """
 
 import json
@@ -28,6 +30,17 @@ def leer_preguntas(grupo: str) -> list[dict]:
     return [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in numeros]
 
 
+def anotar(nombre: str, preguntas: list[dict], listas: list[list[str]]) -> list[dict]:
+    """Muestra los aciertos y devuelve el puesto del primer artículo citado en cada pregunta."""
+    casos = []
+    for p, lista in zip(preguntas, listas):
+        puestos = [lista.index(clave(a)) + 1 for a in p["articulos"] if clave(a) in lista]
+        casos.append({"numero": p["numero"], "puesto": min(puestos, default=None), "primeros": lista[:5]})
+    cuenta = {n: sum(1 for c in casos if c["puesto"] and c["puesto"] <= n) for n in (1, 5, 10, 20)}
+    print(f"{nombre:20}", "  ".join(f"top{n}: {x} ({x / len(casos):.0%})" for n, x in cuenta.items()), flush=True)
+    return casos
+
+
 def main() -> None:
     corte = sys.argv[1]
     guardado = np.load(DATOS / f"vectores_{corte}.npz")
@@ -35,7 +48,7 @@ def main() -> None:
     preguntas = leer_preguntas("ajuste")
     parecidos = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32") @ guardado["vectores"].T
 
-    listas = {"palabras": [], "significado": [], "juntas": [], "juntas + reranker": []}
+    listas = {"palabras": [], "significado": [], "juntas": []}
     pares, dueños = [], []
     with conectar() as con:
         con.execute(TABLA)
@@ -55,22 +68,16 @@ def main() -> None:
                     pares.append((p["pregunta"], textos[i]))
                     dueños.append((n, c))
 
-    puntos: list[dict[str, float]] = [{} for _ in preguntas]
-    for (n, c), nota in zip(dueños, modelo_reranker().predict(pares, batch_size=32 if corte == "partes" else 4)):
-        puntos[n][c] = max(float(nota), puntos[n].get(c, 0.0))
-    listas["juntas + reranker"] = [sorted(p, key=p.get, reverse=True) for p in puntos]
-
-    resultado = {}
-    print(f"{corte}: {len(preguntas)} preguntas, {len(textos)} pedazos")
-    for nombre, por_pregunta in listas.items():
-        casos = []
-        for p, lista in zip(preguntas, por_pregunta):
-            puestos = [lista.index(clave(a)) + 1 for a in p["articulos"] if clave(a) in lista]
-            casos.append({"numero": p["numero"], "puesto": min(puestos, default=None), "primeros": lista[:5]})
-        resultado[nombre] = casos
-        cuenta = {n: sum(1 for c in casos if c["puesto"] and c["puesto"] <= n) for n in (1, 5, 10, 20)}
-        print(f"{nombre:20}", "  ".join(f"top{n}: {x} ({x / len(casos):.0%})" for n, x in cuenta.items()))
-    (DATOS / f"medicion_{corte}.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=1))
+    print(f"{corte}: {len(preguntas)} preguntas, {len(textos)} pedazos", flush=True)
+    resultado = {n: anotar(n, preguntas, l) for n, l in listas.items() if l}
+    if "rapido" not in sys.argv:
+        puntos: list[dict[str, float]] = [{} for _ in preguntas]
+        for (n, c), nota in zip(dueños, modelo_reranker().predict(pares, batch_size=32 if corte == "partes" else 4)):
+            puntos[n][c] = max(float(nota), puntos[n].get(c, 0.0))
+        nombre = "juntas + reranker"
+        resultado[nombre] = anotar(nombre, preguntas, [sorted(p, key=p.get, reverse=True) for p in puntos])
+    (DATOS / f"medicion_{corte}{'_rapida' if 'rapido' in sys.argv else ''}.json").write_text(
+        json.dumps(resultado, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
