@@ -7,7 +7,7 @@ from pathlib import Path
 
 from laboral.bajar import DATOS, limpiar
 
-ARTICULO = r"\d+(?:-?(?-i:[A-Z])\b)?(?:\s?(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies))?(?:\s(?-i:[A-Z])\b(?!\s?°))?"
+ARTICULO = r"\d+(?:(?:-\s*)?(?-i:[A-Z])\b)?(?:\s?(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies))?(?:\s(?-i:[A-Z])\b(?!\s?°))?"
 CITA = re.compile(rf"(?:art[íi]culos?|arts?\.)\s*((?:{ARTICULO})(?:(?:\s*,\s*|\s+y\s+|\s+e\s+)(?:{ARTICULO}))*)", re.I)
 
 
@@ -26,7 +26,7 @@ def citados(texto: str) -> list[str]:
             encontrados += re.findall(ARTICULO, cita.group(1), re.I)
     for cita in CITA_AL_REVES.finditer(texto):
         encontrados += re.findall(ARTICULO, cita.group(1), re.I)
-    return sorted({re.sub(r"\s+", " ", a).strip() for a in encontrados})
+    return sorted({re.sub(r"\s+", " ", re.sub(r"-\s+", "-", a)).strip() for a in encontrados})
 
 
 def leer_pagina(pagina: str, pregunta: str) -> dict:

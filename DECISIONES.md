@@ -143,3 +143,11 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 - **Motivo:** "nadie me creería los resultados si yo mismo puse los datos ahí". Las preguntas y respuestas son de la Dirección del Trabajo.
 - **Prueba con 100 preguntas al azar de 1.690:** 43 citan el Código del Trabajo y en 42 el artículo existe en la edición del 11-12-2026.
 - **Permiso:** el PDF de la Dirección del Trabajo prohíbe reproducirlo. Los datos quedan fuera de git. Falta resolver de dónde sale el texto que se publique.
+
+### 2026-12-23. Búsqueda por palabras en la ley: no alcanza
+
+- **Medición:** 42 preguntas de la Dirección del Trabajo contra 706 artículos del Código. Yo esperaba 7 de cada 10 entre los primeros cinco.
+- **Resultado:** 24 de 42 (57%) entre los primeros cinco, 12 de 42 (29%) en primer lugar y 33 de 42 (79%) entre los primeros veinte.
+- **Qué ayudó:** no premiar a los artículos largos (de 20 a 24 aciertos entre los primeros cinco).
+- **Por qué falla:** las preguntas no usan las palabras de la ley. "Vacaciones" es "feriado" en el Código.
+- **Pendiente:** búsqueda por significado y reranker. Quedan restos de notas al pie en 5 artículos.

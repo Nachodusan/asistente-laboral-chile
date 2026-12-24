@@ -1,3 +1,4 @@
+from laboral.articulos import clave, separar
 from laboral.bajar import leer_lista
 from laboral.preguntas import citados
 
@@ -26,3 +27,27 @@ def test_lista_sin_repetidas_ni_menus():
     pagina = """<a href="w3-article-1.html">¿Uno?</a><a href="/portal/1628/w3-article-1.html">¿Uno?</a>
     <a href="w3-article-2.html">Trámites</a>"""
     assert leer_lista(pagina) == {"1": "¿Uno?"}
+
+
+def test_articulo_con_letra_separada():
+    assert citados("(Ver: Código del Trabajo , artículos 183- B y 183- D ; Dictamen 0141)") == ["183-B", "183-D"]
+
+
+def test_separa_articulos_y_saca_las_notas():
+    texto = """ÍNDICE
+11 TÍTULO PRELIMINAR\fTÍTULO PRELIMINAR
+Art. 1°. Las relaciones laborales se regularán por este Código. 1
+1 Inciso modificado por la Ley N° 1.\fCapítulo VII
+DEL FERIADO ANUAL
+Art. 67. Tendrán derecho a un feriado de quince días. 2 3
+Art. 183-B. La empresa principal será responsable.
+2 El Dictamen N° 5 dice algo.
+3 El Dictamen N° 6 dice otra cosa.\fARTÍCULOS TRANSITORIOS"""
+    articulos = separar(texto)
+    assert [a["articulo"] for a in articulos] == ["1", "67", "183-B"]
+    assert articulos[1]["texto"] == "Tendrán derecho a un feriado de quince días."
+    assert articulos[1]["ubicacion"] == "DEL FERIADO ANUAL"
+
+
+def test_misma_clave_para_distintas_escrituras():
+    assert clave("183-J") == clave("183 J")
