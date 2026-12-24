@@ -14,6 +14,7 @@ from asistente.fusion import fusionar
 from laboral.articulos import clave
 from laboral.bajar import DATOS
 from laboral.medir_palabras import BUSQUEDA, TABLA
+from laboral.separar import SEPARACION
 from laboral.significado import crear_embeddings, modelo_reranker
 
 POR_LISTA = 30
@@ -21,16 +22,17 @@ PARA_RERANKER = 20
 PEDAZOS_POR_ARTICULO = 2
 
 
-def preguntas_corregibles(existen: set[str]) -> list[dict]:
-    return [p for p in json.loads((DATOS / "preguntas.json").read_text())
-            if p["articulos"] and all(clave(a) in existen for a in p["articulos"])]
+def leer_preguntas(grupo: str) -> list[dict]:
+    """El examen se corre una sola vez, al final."""
+    numeros = set(json.loads(SEPARACION.read_text())[grupo])
+    return [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in numeros]
 
 
 def main() -> None:
     corte = sys.argv[1]
     guardado = np.load(DATOS / f"vectores_{corte}.npz")
     claves, textos = guardado["claves"].tolist(), guardado["textos"].tolist()
-    preguntas = preguntas_corregibles(set(claves))
+    preguntas = leer_preguntas("ajuste")
     parecidos = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32") @ guardado["vectores"].T
 
     listas = {"palabras": [], "significado": [], "juntas": [], "juntas + reranker": []}

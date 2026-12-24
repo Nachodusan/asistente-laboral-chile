@@ -2,6 +2,7 @@ from laboral.articulos import clave, separar
 from laboral.bajar import leer_lista
 from laboral.partes import partes
 from laboral.preguntas import citados
+from laboral.separar import repartir
 
 
 def test_cita_directa():
@@ -62,3 +63,17 @@ def test_cada_causal_queda_en_su_parte():
         "DE LA TERMINACIÓN. Artículo 159. El contrato terminará en los siguientes casos: [...] 1.- Mutuo acuerdo.",
         "DE LA TERMINACIÓN. Artículo 159. El contrato terminará en los siguientes casos: [...] 2.- Renuncia del trabajador, dando aviso.",
     ]
+
+
+def _pregunta(numero, texto, respuesta):
+    return {"numero": numero, "pregunta": texto, "respuesta": respuesta}
+
+
+def test_el_examen_no_tiene_nada_mirado_ni_repetido():
+    preguntas = [_pregunta(str(i), f"¿Pregunta {i}?", f"Respuesta {i}") for i in range(40)]
+    preguntas += [_pregunta("a", "¿Pregunta 1?", "otra"), _pregunta("b", "¿Distinta?", "Otra.")]
+    reparto = repartir(preguntas, miradas={"b"})
+    assert {"1", "a", "b"} <= set(reparto["ajuste"])  # b comparte respuesta con a, y a comparte texto con 1
+    assert not set(reparto["ajuste"]) & set(reparto["examen"])
+    assert len(reparto["ajuste"]) + len(reparto["examen"]) == 42
+    assert reparto == repartir(preguntas, miradas={"b"})
