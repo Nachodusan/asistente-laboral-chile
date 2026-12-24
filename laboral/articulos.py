@@ -9,7 +9,7 @@ SALTO = 12  # la numeración de las notas se saltea algunos números
 RENGLON_DE_NOTA = 135
 LATIN = "bis|ter|qu[aá]ter|quinquies|sexies|septies|octies"
 INICIO = re.compile(rf"^\s*Art(?:\.|ículo)\s*(\d+)\s*[°º]?((?:[ -]+(?:{LATIN}))?)((?:[ -]+[A-Z](?:\s(?:bis|ter))?(?=[.\s]))?)\s*[°º]?\s*\.\s*(.*)")
-DIVISION = re.compile(r"^\s*(LIBRO|T[íÍ]tulo|T[ÍI]TULO|Cap[íi]tulo|P[áa]rrafo)\s+([IVXL]+|\d+)\s*[°º]?\s*(FINAL)?\s*$")
+DIVISION = re.compile(r"^\s*(LIBRO|T[íÍ]tulo|T[ÍI]TULO|Cap[íi]tulo|P[áa]rrafo)\s+(?:[IVXL]+|\d+|Final)\s*[°º]?\s*(?:FINAL)?\s*$")
 NIVELES = {"LIBRO": 0, "TÍTULO": 1, "CAPÍTULO": 2, "PÁRRAFO": 3}
 
 
@@ -38,13 +38,15 @@ def sacar_notas(pagina: str, siguiente: int) -> tuple[list[str], int]:
             palabras.pop()
         if palabras:
             palabras[-1] = re.sub(r"(?<=[^\W\d]|[.;:,)])(\d+)$", lambda m: "" if m[1] in llamadas else m[1], palabras[-1])
-        cuerpo.append(" ".join(palabras))
+        cuerpo.append(re.sub(r"(?<=[.;:,])(?: \d{2,4}){2,}$", "", " ".join(palabras)))
     return cuerpo, siguiente
 
 
 def es_encabezado_de_pagina(linea: str) -> bool:
     return bool(re.fullmatch(r"[\d\s]*", linea) or re.fullmatch(r"\d*\s*direcci[óo]n del trabajo\s*\d*", linea, re.I)
-                or re.match(r"LIBRO [IVX]+ \S", linea) or re.match(r"Título [IVX]+: ", linea))
+                or re.match(r"LIBRO [IVX]+ \S", linea) or re.match(r"Título (?:[IVX]+|Final): ", linea)
+                or re.match(r"Título [IVX]+ [A-ZÁÉÍÓÚ]{2}", linea)
+                or linea.strip() == "TÍTULO PRELIMINAR")
 
 
 def separar(texto: str) -> list[dict]:
@@ -56,7 +58,7 @@ def separar(texto: str) -> list[dict]:
         lineas += [x for x in cuerpo if not es_encabezado_de_pagina(x)]
     desde = next(i for i, x in enumerate(lineas) if re.match(r"Art\. 1°?\. Las relaciones", x))
     hasta = next(i for i, x in enumerate(lineas) if i > desde and x.strip() == "ARTÍCULOS TRANSITORIOS")
-    ruta, articulos, en_titulo = ["", "", "", ""], [], False
+    ruta, articulos, en_titulo = ["", "TÍTULO PRELIMINAR", "", ""], [], False
     for linea in lineas[desde:hasta]:
         if division := DIVISION.match(linea):
             nivel = NIVELES[division[1].upper()]

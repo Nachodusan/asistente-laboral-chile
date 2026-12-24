@@ -8,6 +8,7 @@ Con "rapido" se saltea el reranker, que es lo que más tarda.
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -15,13 +16,13 @@ from asistente.base import conectar
 from asistente.fusion import fusionar
 from laboral.articulos import clave
 from laboral.bajar import DATOS
+from laboral.buscador import PARA_RERANKER, PEDAZOS_POR_ARTICULO, POR_LISTA
 from laboral.medir_palabras import BUSQUEDA, TABLA
+from laboral.medir_busqueda_resumen import resumir
 from laboral.separar import SEPARACION
 from laboral.significado import crear_embeddings, modelo_reranker
 
-POR_LISTA = 30
-PARA_RERANKER = 20
-PEDAZOS_POR_ARTICULO = 2
+RESUMEN = Path(__file__).parent / "resultados.json"
 
 
 def leer_preguntas(grupo: str) -> list[dict]:
@@ -76,6 +77,8 @@ def main() -> None:
             puntos[n][c] = max(float(nota), puntos[n].get(c, 0.0))
         nombre = "juntas + reranker"
         resultado[nombre] = anotar(nombre, preguntas, [sorted(p, key=p.get, reverse=True) for p in puntos])
+        if corte == "partes":
+            RESUMEN.write_text(json.dumps(resumir(resultado), ensure_ascii=False, indent=1) + "\n")
     (DATOS / f"medicion_{corte}{'_rapida' if 'rapido' in sys.argv else ''}.json").write_text(
         json.dumps(resultado, ensure_ascii=False, indent=1))
 

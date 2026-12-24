@@ -1,0 +1,29 @@
+{
+ "preguntas": 394,
+ "busquedas": [
+  {
+   "nombre": "palabras",
+   "primero": 161,
+   "primeros_5": 255,
+   "primeros_20": 321
+  },
+  {
+   "nombre": "significado",
+   "primero": 203,
+   "primeros_5": 295,
+   "primeros_20": 347
+  },
+  {
+   "nombre": "juntas",
+   "primero": 180,
+   "primeros_5": 298,
+   "primeros_20": 342
+  },
+  {
+   "nombre": "juntas + reranker",
+   "primero": 231,
+   "primeros_5": 312,
+   "primeros_20": 342
+  }
+ ]
+}

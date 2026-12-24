@@ -196,3 +196,12 @@ Yo esperaba 8 de cada 10 entre los primeros cinco. Dio 79%.
 - **Errores:** 82. En 52 el artículo citado no llegó a los 20 que recibe el reranker; en 30 llegó, pero quedó del sexto puesto para abajo.
 - **Sin corregir la pauta:** se cuentan como errores también las citas oficiales que parecen equivocadas (129649 y 129650).
 - El examen de 395 no se tocó.
+
+### 2026-12-24. La página del asistente laboral
+
+- **Qué hace:** muestra los cinco artículos más cercanos con el texto exacto de la ley. Todavía no redacta respuestas.
+- **Aparte de Ruta Sur:** vive en `laboral/web` y usa el puerto 8011.
+- **Cuándo dice que no encontró:** si la mejor nota del reranker es menor que 0,05. Lo elegí mirando 25 preguntas de ajuste y 12 mías, así que falta medirlo. Alguna pregunta laboral válida puede quedar bajo ese límite.
+- **Texto corregido:** había encabezados de página dentro de algunos artículos y los artículos 505 a 519 tenían mal el capítulo. Con todo corregido repetí la medición: sigue en 312 de 394 (79%).
+- **Página y medición:** usan los mismos modelos y pasos. Postgres ordena los casi empates un poco distinto; sin reranker dio 298 contra 300.
+- **Solo local:** no se publica hasta tener permiso para mostrar el texto.

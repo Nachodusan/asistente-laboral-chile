@@ -39,7 +39,9 @@ def test_separa_articulos_y_saca_las_notas():
     texto = """ÍNDICE
 11 TÍTULO PRELIMINAR\fTÍTULO PRELIMINAR
 Art. 1°. Las relaciones laborales se regularán por este Código. 1
-1 Inciso modificado por la Ley N° 1.\fCapítulo VII
+1 Inciso modificado por la Ley N° 1.\fLIBRO I
+DEL CONTRATO
+Capítulo VII
 DEL FERIADO ANUAL
 Art. 67. Tendrán derecho a un feriado de quince días. 2 3
 Art. 183-B. La empresa principal será responsable.
@@ -48,7 +50,7 @@ Art. 183-B. La empresa principal será responsable.
     articulos = separar(texto)
     assert [a["articulo"] for a in articulos] == ["1", "67", "183-B"]
     assert articulos[1]["texto"] == "Tendrán derecho a un feriado de quince días."
-    assert articulos[1]["ubicacion"] == "DEL FERIADO ANUAL"
+    assert articulos[1]["ubicacion"] == "DEL CONTRATO > DEL FERIADO ANUAL"
 
 
 def test_misma_clave_para_distintas_escrituras():
@@ -77,3 +79,11 @@ def test_el_examen_no_tiene_nada_mirado_ni_repetido():
     assert not set(reparto["ajuste"]) & set(reparto["examen"])
     assert len(reparto["ajuste"]) + len(reparto["examen"]) == 42
     assert reparto == repartir(preguntas, miradas={"b"})
+
+
+def test_el_titulo_final_cambia_la_ubicacion():
+    texto = ("Art. 1°. Las relaciones laborales.\nTÍTULO PRELIMINAR\nLIBRO V\nDE LA JURISDICCIÓN\nArt. 504. Reclamo.\n"
+             "Título Final\nDE LA FISCALIZACIÓN\nArt. 505. Fiscaliza.\nTítulo Final: DE LA FISCALIZACIÓN\nARTÍCULOS TRANSITORIOS")
+    assert [(a["ubicacion"], a["texto"]) for a in separar(texto)] == [
+        ("TÍTULO PRELIMINAR", "Las relaciones laborales."), ("DE LA JURISDICCIÓN", "Reclamo."),
+        ("DE LA JURISDICCIÓN > DE LA FISCALIZACIÓN", "Fiscaliza.")]

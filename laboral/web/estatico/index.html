@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente laboral · Código del Trabajo de Chile</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/estatico/estilo.css">
+<script src="/estatico/pagina.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="marca">Asistente laboral</p>
+  <nav aria-label="Secciones">
+    <a href="#preguntar">Preguntar</a>
+    <a href="#resultados">Qué tan bien busca</a>
+  </nav>
+</header>
+
+<main id="vista-preguntar">
+  <form id="formulario">
+    <h1><label for="texto">Pregúntale al <mark>Código del Trabajo</mark></label></h1>
+    <div class="campo">
+      <input id="texto" name="texto" required minlength="3" maxlength="300" autocomplete="off" enterkeyhint="search"
+             placeholder="¿Cuántos días de vacaciones me corresponden al año?">
+      <button type="submit">Buscar</button>
+    </div>
+    <p class="nota">Escribe como hablas. Te mostramos los artículos de la ley chilena que más se acercan a tu pregunta. No es asesoría legal.</p>
+  </form>
+  <section id="ejemplos" aria-label="Preguntas de ejemplo"><ul></ul></section>
+  <section id="respuesta" aria-live="polite" hidden></section>
+</main>
+
+<main id="vista-resultados" hidden>
+  <h1>Encuentra el artículo correcto en <mark id="logro"></mark> preguntas</h1>
+  <div class="prosa">
+    <p id="como"></p>
+    <p id="examen"></p>
+  </div>
+  <section>
+    <h2>Cuatro formas de buscar</h2>
+    <p class="nota">Preguntas en las que el artículo citado salió entre los primeros cinco</p>
+    <div id="grafico"></div>
+    <details><summary>Ver en tabla</summary><div class="desliza"><table id="tabla"></table></div></details>
+  </section>
+  <section class="prosa">
+    <h2>Dónde falla</h2>
+    <p>Cuando la respuesta sale de una regla general. Si preguntas cuánta luz debe tener tu lugar de trabajo, la Dirección del Trabajo cita el artículo 184, que obliga a proteger a los trabajadores pero no menciona la luz.</p>
+    <p>Cuando el tema está en otra ley. Los profesores, por ejemplo, tienen además su propio estatuto, y aquí solo está el Código del Trabajo.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Texto del Código: edición de la Dirección del Trabajo actualizada al 11 de diciembre de 2026. Este proyecto no pertenece a la Dirección del Trabajo.
+  Ante un problema en tu trabajo, consulta en <a href="https://www.dt.gob.cl" rel="noopener">dt.gob.cl</a> o con un abogado.</p>
+</footer>
+
+<dialog id="visor" aria-labelledby="visor-titulo">
+  <div class="visor-barra"><h2 id="visor-titulo"></h2><button type="button" id="cerrar">Cerrar</button></div>
+  <div id="visor-texto" class="ley" tabindex="0"></div>
+</dialog>
+<div id="globo" role="status" hidden></div>
+</body>
+</html>

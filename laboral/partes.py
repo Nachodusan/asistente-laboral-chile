@@ -22,15 +22,19 @@ def incisos(texto: str) -> list[str]:
     return salida
 
 
-def partes(articulo: dict) -> list[str]:
-    grupos: list[str] = []
+def agrupar_incisos(articulo: dict) -> list[list[str]]:
+    """Junta los incisos muy cortos con el siguiente. Cada grupo es una parte del artículo."""
+    grupos: list[list[str]] = []
     for inciso in incisos(articulo["texto"]):
-        if grupos and len(grupos[-1]) < LARGO_MINIMO and not MARCA.match(inciso):
-            grupos[-1] += " " + inciso
+        if grupos and len(" ".join(grupos[-1])) < LARGO_MINIMO and not MARCA.match(inciso):
+            grupos[-1].append(inciso)
         else:
-            grupos.append(inciso)
-    if not grupos:
-        grupos = [""]
+            grupos.append([inciso])
+    return grupos or [[""]]
+
+
+def partes(articulo: dict) -> list[str]:
+    grupos = [" ".join(g) for g in agrupar_incisos(articulo)]
     capitulo = articulo["ubicacion"].split(" > ")[-1]
     cabeza = f"{capitulo}. Artículo {articulo['articulo']}."
     comienzo = grupos[0][:COMIENZO].rsplit(" ", 1)[0] if len(grupos[0]) > COMIENZO else grupos[0]
