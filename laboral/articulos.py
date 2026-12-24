@@ -6,6 +6,7 @@ import re
 from laboral.bajar import DATOS
 
 SALTO = 12  # la numeración de las notas se saltea algunos números
+RENGLON_DE_NOTA = 135
 LATIN = "bis|ter|qu[aá]ter|quinquies|sexies|septies|octies"
 INICIO = re.compile(rf"^\s*Art(?:\.|ículo)\s*(\d+)\s*[°º]?((?:[ -]+(?:{LATIN}))?)((?:[ -]+[A-Z](?:\s(?:bis|ter))?(?=[.\s]))?)\s*[°º]?\s*\.\s*(.*)")
 DIVISION = re.compile(r"^\s*(LIBRO|T[íÍ]tulo|T[ÍI]TULO|Cap[íi]tulo|P[áa]rrafo)\s+([IVXL]+|\d+)\s*[°º]?\s*(FINAL)?\s*$")
@@ -26,6 +27,9 @@ def sacar_notas(pagina: str, siguiente: int) -> tuple[list[str], int]:
         if nota and siguiente <= int(nota[1]) < siguiente + SALTO:
             corte = min(corte, i)
             siguiente = int(nota[1]) + 1
+    # Una nota larga puede seguir en la página siguiente, sin número: se nota por el renglón más largo.
+    seguidas = [i for i in range(max(0, corte - 40), corte) if len(lineas[i].strip()) > RENGLON_DE_NOTA]
+    corte = min(seguidas, default=corte)
     llamadas = {str(n) for n in range(primera, siguiente)}
     cuerpo = []
     for linea in lineas[:corte]:

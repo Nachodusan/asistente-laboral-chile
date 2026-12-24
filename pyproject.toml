@@ -24,3 +24,6 @@ testpaths = ["tests"]
 dev = [
     "pytest>=9.2.0",
 ]
+local = [
+    "sentence-transformers>=6.3.0",
+]

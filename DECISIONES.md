@@ -150,4 +150,4 @@ Sobre el corte por sección, con encabezado y solo vigentes:
 - **Resultado:** 24 de 42 (57%) entre los primeros cinco, 12 de 42 (29%) en primer lugar y 33 de 42 (79%) entre los primeros veinte.
 - **Qué ayudó:** no premiar a los artículos largos (de 20 a 24 aciertos entre los primeros cinco).
 - **Por qué falla:** las preguntas no usan las palabras de la ley. "Vacaciones" es "feriado" en el Código.
-- **Pendiente:** búsqueda por significado y reranker. Quedan restos de notas al pie en 5 artículos.
+- **Pendiente:** búsqueda por significado y reranker. Los restos de notas al pie en 5 artículos se limpiaron el mismo día.
