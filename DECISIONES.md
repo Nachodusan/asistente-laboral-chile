@@ -211,3 +211,12 @@ Yo esperaba 8 de cada 10 entre los primeros cinco. Dio 79%.
 - **Respuestas de la Dirección del Trabajo:** no se publican. Solo se usan en privado para medir; la página muestra los totales.
 - **Respuestas del asistente:** serán propias, redactadas a partir del artículo y con la cita a la vista.
 - **Texto de la ley:** pendiente cambiar el PDF de la Dirección del Trabajo, que prohíbe reproducirlo, por la versión de Ley Chile (Biblioteca del Congreso). Al cambiarlo hay que repetir la medición. Falta confirmar sus condiciones de uso.
+
+### 2026-12-24. El asistente laboral redacta respuestas
+
+- **Modelo:** `openai/gpt-oss-120b` por DeepInfra, con razonamiento bajo. En 16 preguntas mías, el medio tardó 14,5 s contra 3,6 s y también se equivocó. Falta comparar otros modelos.
+- **Qué lee:** los cinco artículos encontrados y hasta tres más que esos nombran. Sin el 174, decía que a una embarazada no se la puede despedir y omitía la autorización del juez.
+- **Citas:** se borran las que apuntan a artículos que no leyó. Si no queda ninguna cita válida, la respuesta no se muestra.
+- **Límite de "no encontramos":** baja de 0,05 a 0,01, porque descartaba "¿Cómo renuncio?". Decide el modelo.
+- **Cómo se mide:** GLM-5.3 compara con la respuesta oficial, que el redactor nunca ve. Son 100 preguntas de ajuste revisadas desde 2024. El corrector también puede fallar: hay que leer sus errores a mano.
+- **Error conocido:** ante "¿Mi empleador puede leer mis correos?" responde que no apoyándose en el 154 ter, que habla de reserva de datos y no de eso.

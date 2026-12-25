@@ -2,6 +2,7 @@ from laboral.articulos import clave, separar
 from laboral.bajar import leer_lista
 from laboral.partes import partes
 from laboral.preguntas import citados
+from laboral.responder import con_remisiones, ordenar_citas
 from laboral.separar import repartir
 
 
@@ -87,3 +88,16 @@ def test_el_titulo_final_cambia_la_ubicacion():
     assert [(a["ubicacion"], a["texto"]) for a in separar(texto)] == [
         ("TÍTULO PRELIMINAR", "Las relaciones laborales."), ("DE LA JURISDICCIÓN", "Reclamo."),
         ("DE LA JURISDICCIÓN > DE LA FISCALIZACIÓN", "Fiscaliza.")]
+
+
+def test_solo_quedan_citas_a_articulos_leidos():
+    leidos = {"67", "76bis", "183b"}
+    assert ordenar_citas("Son 15 días [art. 67]. Hay turnos [arts. 67 y 76 bis].", leidos) == "Son 15 días [[67]]. Hay turnos [[67]] [[76bis]]."
+    assert ordenar_citas("Inventada [art. 999].", leidos) == "Inventada."
+    assert ordenar_citas("Paga la principal 【art. 183-B】", leidos) == "Paga la principal [[183b]]"
+
+
+def test_suma_los_articulos_nombrados_pero_no_los_de_otras_leyes():
+    todos = {k: {"articulo": k} for k in ("201", "174", "19", "56", "160")}
+    fragmento = "en contravención a lo dispuesto en el artículo 174, y a los artículos 19 y 24 de la ley N° 19.620, y al artículo 56 de la ley N° 20.422, según el artículo 160."
+    assert [a["articulo"] for a in con_remisiones([todos["201"]], [fragmento], todos)] == ["201", "174", "160"]

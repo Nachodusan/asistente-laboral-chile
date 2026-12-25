@@ -1,0 +1,93 @@
+"""Compara las respuestas redactadas con las de la Dirección del Trabajo.
+
+Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
+Solo preguntas de ajuste revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
+Usa los artículos que ya encontró laboral.medir_busqueda.
+Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo]
+"""
+
+import json
+import random
+import statistics
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+from asistente.embeddings import cliente_deepinfra
+from asistente.responder import MODELO
+from evaluacion.medir_respuestas import precios
+from laboral.articulos import clave
+from laboral.bajar import DATOS, SEMILLA
+from laboral.partes import agrupar_incisos
+from laboral.responder import con_remisiones, redactar
+from laboral.separar import SEPARACION
+from laboral.significado import crear_embeddings
+
+CORRECTOR = "zai-org/GLM-5.3"
+NOTAS = ("correcta", "incompleta", "error", "no_responde")
+PROMPT = """Corriges respuestas sobre el Código del Trabajo de Chile. Recibes la pregunta, la respuesta oficial de la Dirección del Trabajo, los artículos que leyó el asistente y la respuesta del asistente.
+
+Elige una nota:
+- "correcta": dice lo mismo que la oficial en lo que se pregunta. Puede tener menos detalles si a la persona no le cambia qué hacer.
+- "incompleta": lo que dice es cierto, pero le falta algo de la oficial que le cambia la respuesta a la persona.
+- "error": contradice la oficial o la ley, o afirma algo que no está en los artículos ni en la oficial.
+Si tiene cosas bien y una afirmación falsa, es "error".
+
+Responde solo JSON: {"motivo": "una frase", "nota": "..."}"""
+
+
+def corregir(pregunta: dict, articulos: list[dict], respuesta: str) -> dict:
+    ley = "\n\n".join(f"Artículo {a['articulo']}: {a['texto']}" for a in articulos)
+    r = cliente_deepinfra().chat.completions.create(
+        model=CORRECTOR, temperature=0, max_tokens=4000, response_format={"type": "json_object"},
+        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content":
+                  f"<ley>\n{ley}\n</ley>\n\n<pregunta>{pregunta['pregunta']}</pregunta>\n\n"
+                  f"<oficial>{pregunta['respuesta']}</oficial>\n\n<asistente>{respuesta}</asistente>"}])
+    try:
+        nota = json.loads(r.choices[0].message.content)
+        return {"nota": nota["nota"] if nota["nota"] in NOTAS else "sin_corregir", "motivo": nota.get("motivo", "")}
+    except (TypeError, ValueError, KeyError):
+        return {"nota": "sin_corregir", "motivo": "el corrector no devolvió una nota"}
+
+
+def main() -> None:
+    cantidad = int(sys.argv[1]) if len(sys.argv) > 1 else 100
+    modelo = sys.argv[2] if len(sys.argv) > 2 else MODELO
+    ajuste = set(json.loads(SEPARACION.read_text())["ajuste"])
+    todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
+    preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in ajuste and p["fecha"] >= "2024"]
+    preguntas = random.Random(SEMILLA).sample(sorted(preguntas, key=lambda p: p["numero"]), min(cantidad, len(preguntas)))
+    primeros = {c["numero"]: c["primeros"] for c in json.loads((DATOS / "medicion_partes.json").read_text())["juntas + reranker"]}
+
+    # La parte de cada artículo más parecida a la pregunta, que es la que se usa para sumar los artículos que nombra.
+    fragmentos = {c: [" ".join(g) for g in agrupar_incisos(todos[c])] for p in preguntas for c in primeros[p["numero"]]}
+    llaves = [(c, i) for c, fs in fragmentos.items() for i in range(len(fs))]
+    vectores = dict(zip(llaves, crear_embeddings([fragmentos[c][i] for c, i in llaves], lote=32).astype("float32")))
+    consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
+
+    def uno(par: tuple) -> dict:
+        p, consulta = par
+        claves = primeros[p["numero"]]
+        elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
+        articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
+        r = redactar(p["pregunta"], articulos, modelo)
+        nota = corregir(p, articulos, r.texto) if r.texto else {"nota": "no_responde", "motivo": ""}
+        citados = {clave(a) for a in p["articulos"]}
+        return {"numero": p["numero"], "pregunta": p["pregunta"], "respuesta": r.texto, **nota,
+                "tenia_el_articulo": bool(citados & {clave(a["articulo"]) for a in articulos}),
+                "segundos": round(r.segundos, 2), "entrada": r.tokens_entrada, "salida": r.tokens_salida}
+
+    with ThreadPoolExecutor(12) as pool:
+        filas = list(pool.map(uno, zip(preguntas, consultas)))
+    cuenta = Counter(f["nota"] for f in filas)
+    print(f"{modelo}: {len(filas)} preguntas")
+    for nota, n in cuenta.most_common():
+        print(f"  {nota:13} {n} ({n / len(filas):.0%}), con el artículo citado a la vista: {sum(f['tenia_el_articulo'] for f in filas if f['nota'] == nota)}")
+    entrada, salida = precios()[modelo]
+    costo = sum(f["entrada"] * entrada + f["salida"] * salida for f in filas) / len(filas) * 1000
+    print(f"  mediana {statistics.median(f['segundos'] for f in filas):.1f} s, US${costo:.2f} cada 1.000 respuestas")
+    (DATOS / f"respuestas_{modelo.split('/')[-1]}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

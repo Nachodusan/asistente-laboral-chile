@@ -30,10 +30,48 @@ function tarjeta(a) {
       crear("button", { type: "button", className: "enlace", textContent: "Ver el artículo completo", onclick: () => abrir(a) })));
 }
 
+function conCitas(texto, nombres) {
+  // El servidor deja las citas como [[67]] y solo de artículos que el modelo leyó.
+  return crear("p", {}, ...texto.split(/(\[\[\w+\]\])/).map((t) => {
+    const clave = t.match(/^\[\[(\w+)\]\]$/)?.[1];
+    if (!clave) return t;
+    const a = vistos.get(clave) ?? { clave, articulo: nombres[clave], parte: -1 };
+    return crear("button", { type: "button", className: "cita", textContent: `art. ${a.articulo}`, onclick: () => abrir(a) });
+  }));
+}
+
+let vistos = new Map();
+let ultima = 0;
+
+async function redactar(r, caja) {
+  const mia = ++ultima;
+  let nodos;
+  try {
+    const pedido = await fetch("/api/redactar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texto: r.pregunta, articulos: r.articulos.map(({ clave, parte }) => ({ clave, parte })) }),
+    });
+    if (!pedido.ok) throw new Error(pedido.status);
+    const { respuesta, nombres } = await pedido.json();
+    nodos = respuesta
+      ? [conCitas(respuesta, nombres), crear("p", { className: "nota", textContent: "Respuesta escrita por una inteligencia artificial. Revisa los artículos antes de decidir algo." })]
+      : [crear("p", { textContent: "Estos artículos no alcanzan para responder tu pregunta. Puede estar en otra ley, o faltar algún detalle en la pregunta." })];
+  } catch {
+    nodos = [crear("p", { className: "nota", textContent: "Ahora no podemos escribir la respuesta. Abajo están los artículos que encontramos." })];
+  }
+  if (mia === ultima) caja.replaceChildren(...nodos);
+}
+
 function mostrar(r) {
   const tarjetas = r.articulos.map(tarjeta);
+  vistos = new Map(r.articulos.map((a) => [a.clave, a]));
+  const caja = crear("div", { className: "redactada" }, crear("p", { className: "nota", textContent: "Leyendo los artículos para responderte…" }));
+  if (r.hay_respuesta) redactar(r, caja);
+  else ultima++;
   $("#respuesta").replaceChildren(...(r.hay_respuesta
-    ? [crear("h2", { textContent: `Para “${r.pregunta}”` }),
+    ? [crear("p", { className: "lugar", textContent: r.pregunta }),
+       caja,
+       crear("h2", { className: "seccion", textContent: "Artículos encontrados" }),
        crear("p", { className: "nota", textContent: "Están ordenados del más al menos parecido. Puede que el que buscas no sea el primero, o que no esté." }),
        crear("div", {}, ...tarjetas)]
     : [crear("div", { className: "sin-respuesta" },
