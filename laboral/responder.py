@@ -8,9 +8,9 @@ import time
 from dataclasses import dataclass
 
 from asistente.embeddings import cliente_deepinfra
-from asistente.responder import MODELO
 from laboral.articulos import clave
 
+MODELO = "Qwen/Qwen4-Max"
 NO_ESTA = "NO_ESTA"
 CITA = re.compile(r"\s*[\[【(]\s*(?:art(?:[íi]culos?|s?\.)?\s*)([^\]】)]+)[\]】)]", re.I)
 

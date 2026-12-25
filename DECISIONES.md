@@ -256,4 +256,23 @@ Las mismas 100 preguntas de ajuste, los mismos artículos, las mismas instruccio
 - **Qué falta:** leí todos los errores de los tres modelos nuevos y las incompletas de Qwen. Muchas dependen de criterios de la Dirección del Trabajo o de otras normas que no están en el Código: fórmulas de horas extra, Decreto 44, cesión de horas sindicales. En otras, la búsqueda no trajo el artículo, como el 22 para las jefaturas.
 - **Sin nota:** la 61075, en DeepSeek y Qwen. El corrector no la calificó ni al repetirla.
 - **DeepSeek:** 2 respuestas llegaron al límite de 3.000 tokens y cuentan como no respondidas.
-- La página sigue con `gpt-oss-120b` hasta decidir.
+- **Decisión:** la página pasa a Qwen4-Max.
+
+### 2026-12-24. Cuánto ayudarían los dictámenes
+
+Leí las 43 preguntas en las que no acertó ninguno de los cuatro modelos y anoté qué le faltó a cada una. La clasificación es mía, a criterio.
+
+| Qué faltó | Preguntas |
+|---|---|
+| Un criterio de la Dirección del Trabajo que la oficial apoya en dictámenes u ordinarios | 22 |
+| Otra norma: decretos, leyes o reglamentos | 8 |
+| Tenía la ley y no concluyó, o la nota es muy exigente | 5 |
+| Un artículo del Código que la búsqueda no trajo | 4 |
+| Una fórmula de cálculo que la oficial explica sin citar de dónde sale | 4 |
+
+- **Techo:** si los dictámenes arreglaran las 22, Qwen pasaría de 48 a 70. Es el mejor caso: la búsqueda también tiene que encontrarlos.
+- **Citar un dictamen no alcanza como señal:** también lo hacen 25 de las 57 que acertó algún modelo.
+- **Antigüedad:** de las 21 que dan número, 11 citan alguno de 2014 en adelante y 10 solo anteriores. Los viejos pueden estar superados por cambios de la ley.
+- **Regla para no hacer trampa:** no bajar solo los dictámenes que citan las preguntas. Se eligen por fecha, sin mirar las preguntas, o la medición queda inflada.
+- **Publicación:** no encontré condiciones de uso de la Dirección del Trabajo. Sus textos se usarían para redactar y se mostraría el enlace, no el texto.
+- No sé todavía cuántos dictámenes hay en total.

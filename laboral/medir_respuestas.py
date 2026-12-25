@@ -14,12 +14,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from asistente.embeddings import cliente_deepinfra
-from asistente.responder import MODELO
 from evaluacion.medir_respuestas import precios
 from laboral.articulos import clave
 from laboral.bajar import DATOS, SEMILLA
 from laboral.partes import agrupar_incisos
-from laboral.responder import con_remisiones, redactar
+from laboral.responder import MODELO, con_remisiones, redactar
 from laboral.separar import SEPARACION
 from laboral.significado import crear_embeddings
 
