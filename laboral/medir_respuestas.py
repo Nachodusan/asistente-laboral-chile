@@ -38,16 +38,19 @@ Responde solo JSON: {"motivo": "una frase", "nota": "..."}"""
 
 def corregir(pregunta: dict, articulos: list[dict], respuesta: str) -> dict:
     ley = "\n\n".join(f"Artículo {a['articulo']}: {a['texto']}" for a in articulos)
-    r = cliente_deepinfra().chat.completions.create(
-        model=CORRECTOR, temperature=0, max_tokens=4000, response_format={"type": "json_object"},
-        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content":
-                  f"<ley>\n{ley}\n</ley>\n\n<pregunta>{pregunta['pregunta']}</pregunta>\n\n"
-                  f"<oficial>{pregunta['respuesta']}</oficial>\n\n<asistente>{respuesta}</asistente>"}])
-    try:
-        nota = json.loads(r.choices[0].message.content)
-        return {"nota": nota["nota"] if nota["nota"] in NOTAS else "sin_corregir", "motivo": nota.get("motivo", "")}
-    except (TypeError, ValueError, KeyError):
-        return {"nota": "sin_corregir", "motivo": "el corrector no devolvió una nota"}
+    mensajes = [{"role": "system", "content": PROMPT}, {"role": "user", "content":
+                f"<ley>\n{ley}\n</ley>\n\n<pregunta>{pregunta['pregunta']}</pregunta>\n\n"
+                f"<oficial>{pregunta['respuesta']}</oficial>\n\n<asistente>{respuesta}</asistente>"}]
+    for tokens in (4000, 12000):  # a veces piensa tanto que no llega a escribir la nota
+        r = cliente_deepinfra().chat.completions.create(model=CORRECTOR, temperature=0, max_tokens=tokens,
+                                                        response_format={"type": "json_object"}, messages=mensajes)
+        try:
+            nota = json.loads(r.choices[0].message.content)
+            if nota["nota"] in NOTAS:
+                return {"nota": nota["nota"], "motivo": nota.get("motivo", "")}
+        except (TypeError, ValueError, KeyError):
+            pass
+    return {"nota": "sin_corregir", "motivo": "el corrector no devolvió una nota"}
 
 
 def main() -> None:

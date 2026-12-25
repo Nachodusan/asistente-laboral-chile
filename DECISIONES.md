@@ -220,3 +220,20 @@ Yo esperaba 8 de cada 10 entre los primeros cinco. Dio 79%.
 - **Límite de "no encontramos":** baja de 0,05 a 0,01, porque descartaba "¿Cómo renuncio?". Decide el modelo.
 - **Cómo se mide:** GLM-5.3 compara con la respuesta oficial, que el redactor nunca ve. Son 100 preguntas de ajuste revisadas desde 2024. El corrector también puede fallar: hay que leer sus errores a mano.
 - **Error conocido:** ante "¿Mi empleador puede leer mis correos?" responde que no apoyándose en el 154 ter, que habla de reserva de datos y no de eso.
+
+### 2026-12-24. Primera medición de las respuestas redactadas
+
+Yo esperaba 8 de cada 10 correctas. Con 100 preguntas de ajuste y `gpt-oss-120b`:
+
+| Nota | Respuestas |
+|---|---|
+| Correcta | 37 |
+| Incompleta | 26 |
+| Con error | 13 |
+| No respondió | 24 |
+
+- **De las 76 que respondió, 13 tienen un error (17%).** Es demasiado para publicarlo.
+- **Encontrar no alcanza:** en 17 de las 24 que no respondió, tenía a la vista el artículo que cita la oficial.
+- **La ley sola no siempre alcanza:** varias respuestas oficiales salen de dictámenes, como quién puede ceder horas sindicales o el máximo de ruido, que está en otra norma.
+- **Error más preocupante:** dijo que las jefaturas deben marcar asistencia. La oficial dice que no, si están excluidas del límite de jornada.
+- **El corrector:** leí todos los errores y las incompletas, y 13 de las correctas. Es exigente con los detalles, pero sus errores marcados son casi todos reales. En 6 no dio nota al primer intento; se corrigieron de nuevo.
