@@ -325,3 +325,21 @@ La búsqueda, con las mismas 394 preguntas de ajuste:
 - **Queda igual:** dos preguntas entraron en los cinco primeros y cuatro salieron.
 - **Respuestas sin medir:** en 46 de las 100 preguntas cambió algo de lo que devuelve la búsqueda. La medición se cortó por falta de saldo en DeepInfra. El 54 de la página es de la edición anterior, y la página lo dice.
 - **Medición que se puede retomar:** cada respuesta se guarda al llegar, para no pagarla dos veces si se corta.
+
+### 2026-12-25. Las respuestas con el texto de Ley Chile
+
+Las mismas 100 preguntas de ajuste, con Qwen4-Max y dictámenes. No quedó anotada una predicción antes de medir.
+
+| | Correcta | Incompleta | Con error | No respondió | Sin nota |
+|---|---|---|---|---|---|
+| Edición de la Dirección del Trabajo | 54 | 28 | 6 | 12 | 0 |
+| Ley Chile | 51 | 36 | 3 | 9 | 1 |
+
+- **No se puede decir que haya empeorado ni mejorado:** 5 pasaron a correctas y 8 dejaron de serlo. En 5 de esas 8 la búsqueda devolvió los mismos artículos, así que parte es variación entre corridas.
+- **El 54 tenía ayuda:** incluía tres preguntas repetidas después de mirar sus fallas. El 51 es una corrida completa.
+- **La sin nota:** es la 61075. El corrector no la calificó en dos intentos; antes había sido correcta.
+- **Error mío en el guardado:** la 60113 y la 98746 tienen el mismo texto y la misma respuesta oficial, y el guardado las tomó por una. Se corrigió y la 98746 se corrió aparte.
+- **Una muestra de la variación:** esas dos preguntas idénticas tuvieron respuestas casi iguales y el corrector puso "correcta" a una y "error" a la otra.
+- **Costo:** US$6,73 cada 1.000 respuestas, sin contar el corrector.
+
+El examen final queda preparado con `--examen`: 395 preguntas para la búsqueda y, con la misma regla de fecha, 216 para las respuestas. No se corrió.

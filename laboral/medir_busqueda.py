@@ -1,9 +1,10 @@
 """Compara palabras, significado, las dos juntas y con reranker, sobre las mismas preguntas.
 
 La nota de un artículo es la de su mejor pedazo.
-Uso: uv run --group local python -m laboral.medir_busqueda enteros|partes [rapido]
+Uso: uv run --group local python -m laboral.medir_busqueda enteros|partes [rapido] [--examen]
 
 Con "rapido" se saltea el reranker, que es lo que más tarda.
+Con --examen usa las preguntas apartadas. Se corre una sola vez: si ya hay resultado, no vuelve a medir.
 """
 
 import json
@@ -43,10 +44,13 @@ def anotar(nombre: str, preguntas: list[dict], listas: list[list[str]]) -> list[
 
 
 def main() -> None:
-    corte = sys.argv[1]
+    corte, examen = sys.argv[1], "--examen" in sys.argv
+    destino = DATOS / f"medicion_{corte}{'_rapida' if 'rapido' in sys.argv else ''}{'_examen' if examen else ''}.json"
+    if examen and (corte != "partes" or "rapido" in sys.argv or destino.exists()):
+        sys.exit("El examen se corre una sola vez, con partes y reranker.")
     guardado = np.load(DATOS / f"vectores_{corte}.npz")
     claves, textos = guardado["claves"].tolist(), guardado["textos"].tolist()
-    preguntas = leer_preguntas("ajuste")
+    preguntas = leer_preguntas("examen" if examen else "ajuste")
     parecidos = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32") @ guardado["vectores"].T
 
     listas = {"palabras": [], "significado": [], "juntas": []}
@@ -78,8 +82,8 @@ def main() -> None:
         nombre = "juntas + reranker"
         resultado[nombre] = anotar(nombre, preguntas, [sorted(p, key=p.get, reverse=True) for p in puntos])
         if corte == "partes":
-            RESUMEN.write_text(json.dumps(resumir(resultado), ensure_ascii=False, indent=1) + "\n")
-    (DATOS / f"medicion_{corte}{'_rapida' if 'rapido' in sys.argv else ''}.json").write_text(
+            (RESUMEN.with_name("resultados_examen.json") if examen else RESUMEN).write_text(json.dumps(resumir(resultado), ensure_ascii=False, indent=1) + "\n")
+    destino.write_text(
         json.dumps(resultado, ensure_ascii=False, indent=1))
 
 

@@ -1,10 +1,11 @@
 """Compara las respuestas redactadas con las de la Dirección del Trabajo.
 
 Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
-Solo preguntas de ajuste revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
+Solo preguntas revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
+Con --examen usa todas las apartadas, una sola vez. Sin eso, una muestra de las de ajuste.
 Usa los artículos que ya encontró laboral.medir_busqueda.
 Guarda cada respuesta apenas llega: si se corta (por ejemplo, sin saldo), al repetir el comando sigue donde quedó.
-Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...] [--sin-dictamenes]
+Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...] [--sin-dictamenes] [--examen]
 """
 
 import hashlib
@@ -70,13 +71,17 @@ def resumir(modelo: str, filas: list[dict]) -> None:
 def main() -> None:
     argumentos = [a for a in sys.argv[1:] if not a.startswith("--")]
     con_dictamenes = "--sin-dictamenes" not in sys.argv
+    examen = "--examen" in sys.argv
     cantidad = int(argumentos[0]) if argumentos else 100
     modelos = argumentos[1:] or [MODELO]
-    ajuste = set(json.loads(SEPARACION.read_text())["ajuste"])
+    final = f"{'_dictamenes' if con_dictamenes else ''}{'_examen' if examen else ''}.json"
+    if examen and (argumentos or not con_dictamenes or list(DATOS.glob("respuestas_*_examen.json"))):
+        sys.exit("El examen se corre una sola vez, completo y con el asistente tal como está.")
+    grupo = set(json.loads(SEPARACION.read_text())["examen" if examen else "ajuste"])
     todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
-    preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in ajuste and p["fecha"] >= "2024"]
-    preguntas = random.Random(SEMILLA).sample(sorted(preguntas, key=lambda p: p["numero"]), min(cantidad, len(preguntas)))
-    primeros = {c["numero"]: c["primeros"] for c in json.loads((DATOS / "medicion_partes.json").read_text())["juntas + reranker"]}
+    preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in grupo and p["fecha"] >= "2024"]
+    preguntas = random.Random(SEMILLA).sample(sorted(preguntas, key=lambda p: p["numero"]), len(preguntas) if examen else min(cantidad, len(preguntas)))
+    primeros = {c["numero"]: c["primeros"] for c in json.loads((DATOS / f"medicion_partes{'_examen' if examen else ''}.json").read_text())["juntas + reranker"]}
 
     # La parte de cada artículo más parecida a la pregunta, que es la que se usa para sumar los artículos que nombra.
     fragmentos = {c: [" ".join(g) for g in agrupar_incisos(todos[c])] for p in preguntas for c in primeros[p["numero"]]}
@@ -88,10 +93,11 @@ def main() -> None:
 
     def uno(modelo: str, p: dict, consulta) -> dict:
         # El nombre depende de todo lo que lee el modelo: si cambia la ley o un dictamen, se vuelve a preguntar.
+        # Lleva el número porque hay preguntas repetidas con el mismo texto y la misma respuesta oficial.
         claves = primeros[p["numero"]]
         elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
         articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
-        leido = json.dumps([modelo, PROMPT, armar_mensajes(p["pregunta"], articulos, criterios[p["numero"]]), p["respuesta"]])
+        leido = json.dumps([p["numero"], modelo, PROMPT, armar_mensajes(p["pregunta"], articulos, criterios[p["numero"]]), p["respuesta"]])
         guardada = A_MEDIAS / f"{hashlib.sha256(leido.encode()).hexdigest()[:24]}.json"
         if guardada.exists():
             return json.loads(guardada.read_text())
@@ -117,7 +123,7 @@ def main() -> None:
             for f in A_MEDIAS.glob("*.json"):  # ya está completa: la próxima medición empieza de cero
                 if json.loads(f.read_text()) in filas:
                     f.unlink()
-            (DATOS / f"respuestas_{modelo.split('/')[-1]}{'_dictamenes' if con_dictamenes else ''}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
+            (DATOS / f"respuestas_{modelo.split('/')[-1]}{final}").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
             resumir(modelo, filas)
 
 
