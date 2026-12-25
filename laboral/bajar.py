@@ -1,4 +1,4 @@
-"""Baja el Código del Trabajo y las preguntas de la Dirección del Trabajo, de a una por segundo."""
+"""Baja las preguntas de la Dirección del Trabajo, de a una por segundo."""
 
 import html
 import json
@@ -12,7 +12,6 @@ import httpx
 
 DATOS = Path(__file__).parent / "datos"
 SITIO = "https://www.dt.gob.cl"
-CODIGO = f"{SITIO}/legislacion/1624/articles-95516_recurso_1.pdf"
 LISTA = f"{SITIO}/portal/1628/w3-propertyvalue-22206.html"
 MUESTRA = 100
 SEMILLA = 42
@@ -41,8 +40,6 @@ def main() -> None:
     """Sin argumentos baja la muestra de 100. Con "todas", las que falten. Lo ya bajado no se vuelve a pedir."""
     (DATOS / "paginas").mkdir(parents=True, exist_ok=True)
     with httpx.Client(timeout=60, follow_redirects=True) as web:
-        if not (DATOS / "codigo.pdf").exists():
-            (DATOS / "codigo.pdf").write_bytes(web.get(CODIGO).raise_for_status().content)
         if not (DATOS / "lista.json").exists():
             lista = leer_lista(web.get(LISTA).raise_for_status().text)
             (DATOS / "lista.json").write_text(json.dumps(lista, ensure_ascii=False, indent=1))

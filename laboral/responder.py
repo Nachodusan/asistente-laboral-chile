@@ -16,7 +16,7 @@ CITA = re.compile(r"\s*[\[【(]\s*(?:art(?:[íi]culos?|s?\.)?\s*)([^\]】)]+)[\]
 
 CITA_DICTAMEN = re.compile(r"\s*[\[【(]\s*(?:dict(?:[áa]men(?:es)?|s?\.)?|ord\.?)\s*(?:n[°º.]*\s*)?([\d./,;y\s]+)[\]】)]", re.I)
 
-REMISION = re.compile(r"\bart[íi]culos?\s+(\d+(?:\s*-\s*[A-Z]\b)?(?:\s+(?:bis|ter|qu[áa]ter))?)(?!\d)"
+REMISION = re.compile(r"\bart[íi]culos?\s+(\d+(?:\s*-\s*(?:Ñ|A?[A-Z])\b)?(?:\s+(?:bis|ter|qu[áa]ter))?)(?!\d)"
                       r"(?!\s*[°º]?\s*(?:,[^,.;]{0,40},\s*)?(?:y \d+ )?(?:de la ley|de la Ley|del Código (?!del Trabajo)|del decreto|de la Constitución))")
 MAX_REMISIONES = 3
 

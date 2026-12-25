@@ -1,16 +1,26 @@
-"""Separa el Código del Trabajo en artículos, sin las notas al pie de la Dirección del Trabajo."""
+"""Separa en artículos el PDF del Código que se baja de Ley Chile (Biblioteca del Congreso Nacional).
+
+El sitio bloquea las descargas automáticas: el PDF se baja a mano y se deja en laboral/datos/codigo_leychile.pdf.
+Uso: uv run --with pypdf python -m laboral.articulos
+"""
 
 import json
 import re
 
 from laboral.bajar import DATOS
 
-SALTO = 12  # la numeración de las notas se saltea algunos números
-RENGLON_DE_NOTA = 135
+PDF = DATOS / "codigo_leychile.pdf"
+ANCHO = 64  # desde ahí van las notas al margen, con la ley que cambió cada parte
+ENCABEZADO = 3  # renglones que se repiten arriba de cada página
 LATIN = "bis|ter|qu[aá]ter|quinquies|sexies|septies|octies"
-INICIO = re.compile(rf"^\s*Art(?:\.|ículo)\s*(\d+)\s*[°º]?((?:[ -]+(?:{LATIN}))?)((?:[ -]+[A-Z](?:\s(?:bis|ter))?(?=[.\s]))?)\s*[°º]?\s*\.\s*(.*)")
-DIVISION = re.compile(r"^\s*(LIBRO|T[íÍ]tulo|T[ÍI]TULO|Cap[íi]tulo|P[áa]rrafo)\s+(?:[IVXL]+|\d+|Final)\s*[°º]?\s*(?:FINAL)?\s*$")
 NIVELES = {"LIBRO": 0, "TÍTULO": 1, "CAPÍTULO": 2, "PÁRRAFO": 3}
+INICIO = re.compile(rf"^\s+Art(?:[íi]culo|\.)\s*(\d+)(?:\s*\.?[°ºo](?![a-z]))?((?:[ °º.-]+(?i:{LATIN})\b)?)"
+                    r"((?:[ -]+(?:Ñ|A?[A-Z])(?:\s(?:bis|ter)\b)?(?=\s?[.°º-]|$))?)[\s.°º-]*(.*)$")
+DIVISION = re.compile(r"^\s*(LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|P[ÁA]RRAFO)\s+(?:[IVXL]+|\d+|PRELIMINAR|FINAL)\s*[°ºo]?\.?\s*$", re.I)
+
+# Aclaraciones de los editores. No son ley y van al final de cada artículo; a una le falta el rótulo NOTA.
+NOTA = re.compile(r"\s*(?:NOTAS?(?:\s*\d+)?\s*:?\s*$|La modificación introducida por la ley 21561,$)")
+FILA = re.compile(r"\s*(\d+)\s{3,}(\d+)$")  # las tablas de descanso de los tripulantes
 
 
 def clave(articulo: str) -> str:
@@ -18,69 +28,48 @@ def clave(articulo: str) -> str:
     return re.sub(r"[\s°º.-]+", "", articulo).lower().replace("á", "a")
 
 
-def sacar_notas(pagina: str, siguiente: int) -> tuple[list[str], int]:
-    """Las notas van numeradas de corrido al final de cada página: corta en la primera."""
-    lineas = pagina.split("\n")
-    corte, primera = len(lineas), siguiente
-    for i, linea in enumerate(lineas):
-        nota = re.match(r"\s*(\d{1,4})\s+[^\W\d_a-z]", linea)
-        if nota and siguiente <= int(nota[1]) < siguiente + SALTO:
-            corte = min(corte, i)
-            siguiente = int(nota[1]) + 1
-    # Una nota larga puede seguir en la página siguiente, sin número: se nota por el renglón más largo.
-    seguidas = [i for i in range(max(0, corte - 40), corte) if len(lineas[i].strip()) > RENGLON_DE_NOTA]
-    corte = min(seguidas, default=corte)
-    llamadas = {str(n) for n in range(primera, siguiente)}
-    cuerpo = []
-    for linea in lineas[:corte]:
-        palabras = linea.split()
-        while palabras and (palabras[-1] in llamadas or palabras[-1].isdigit() and len(palabras) > 1 and palabras[-2][-1] in ".;:,"):
-            palabras.pop()
-        if palabras:
-            palabras[-1] = re.sub(r"(?<=[^\W\d]|[.;:,)])(\d+)$", lambda m: "" if m[1] in llamadas else m[1], palabras[-1])
-        cuerpo.append(re.sub(r"(?<=[.;:,])(?: \d{2,4}){2,}$", "", " ".join(palabras)))
-    return cuerpo, siguiente
+def renglones(paginas: list[str]) -> list[str]:
+    return [linea[:ANCHO].rstrip() for p in paginas for linea in p.strip("\n").split("\n")[ENCABEZADO:]]
 
 
-def es_encabezado_de_pagina(linea: str) -> bool:
-    return bool(re.fullmatch(r"[\d\s]*", linea) or re.fullmatch(r"\d*\s*direcci[óo]n del trabajo\s*\d*", linea, re.I)
-                or re.match(r"LIBRO [IVX]+ \S", linea) or re.match(r"Título (?:[IVX]+|Final): ", linea)
-                or re.match(r"Título [IVX]+ [A-ZÁÉÍÓÚ]{2}", linea)
-                or linea.strip() == "TÍTULO PRELIMINAR")
-
-
-def separar(texto: str) -> list[dict]:
-    lineas, siguiente = [], 1
-    paginas = texto.split("\f")
-    primera = next(i for i, x in enumerate(paginas) if re.search(r"Art\. 1°?\. Las relaciones", x))
-    for pagina in paginas[primera:]:  # antes está el índice, que también empieza sus líneas con números
-        cuerpo, siguiente = sacar_notas(pagina, siguiente)
-        lineas += [x for x in cuerpo if not es_encabezado_de_pagina(x)]
-    desde = next(i for i, x in enumerate(lineas) if re.match(r"Art\. 1°?\. Las relaciones", x))
-    hasta = next(i for i, x in enumerate(lineas) if i > desde and x.strip() == "ARTÍCULOS TRANSITORIOS")
-    ruta, articulos, en_titulo = ["", "TÍTULO PRELIMINAR", "", ""], [], False
+def separar(lineas: list[str]) -> list[dict]:
+    """Un párrafo por renglón. En el PDF, cada párrafo nuevo empieza con sangría."""
+    desde = next(i for i, x in enumerate(lineas) if INICIO.match(x))
+    hasta = next(i for i, x in enumerate(lineas) if re.fullmatch(r"\s*ART[ÍI]CULOS TRANSITORIOS\s*", x))
+    ruta, articulos, nivel, en_nota = ["", "TÍTULO PRELIMINAR", "", ""], [], None, False
     for linea in lineas[desde:hasta]:
+        if not linea.strip():
+            continue
+        en_nota = bool(NOTA.match(linea)) or en_nota and not (DIVISION.match(linea) or INICIO.match(linea))
+        if en_nota:
+            continue
         if division := DIVISION.match(linea):
-            nivel = NIVELES[division[1].upper()]
+            nombre = division[1].upper()
+            nivel = NIVELES[{"TITULO": "TÍTULO", "CAPITULO": "CAPÍTULO", "PARRAFO": "PÁRRAFO"}.get(nombre, nombre)]
             ruta[nivel:] = [""] * (4 - nivel)
-            en_titulo = True
         elif inicio := INICIO.match(linea):
-            numero = " ".join((inicio[1] + inicio[2] + inicio[3]).split())
-            articulos.append({"articulo": numero, "ubicacion": " > ".join(x for x in ruta if x), "texto": inicio[4]})
-            en_titulo = False
-        elif en_titulo:
-            ruta[nivel] = f"{ruta[nivel]} {linea}".strip()
+            numero = " ".join(re.sub(r"[°º.]", " ", inicio[1] + inicio[2] + inicio[3]).split()).replace(" Bis", " bis")
+            articulos.append({"articulo": numero, "ubicacion": " > ".join(x for x in ruta if x), "texto": inicio[4].strip()})
+            nivel = None
+        elif nivel is not None:
+            ruta[nivel] = f"{ruta[nivel]} {linea.strip()}".strip()
+        elif fila := FILA.match(linea):
+            articulos[-1]["texto"] += f" {fila[1]} → {fila[2]}."
         else:
-            articulos[-1]["texto"] += "\n" + linea
-    return articulos
+            union = "\n" if re.match(r"\s{2,}", linea) else " "
+            articulos[-1]["texto"] += union + " ".join(linea.split())
+    # A dos artículos les repite el número adentro: "Art. 347.- Art. 347.- Convocatoria".
+    return [{**a, "texto": re.sub(r"^Art\. \d+\.- ", "", a["texto"].strip())} for a in articulos]
 
 
 def main() -> None:
-    articulos = separar((DATOS / "codigo.txt").read_text())
+    from pypdf import PdfReader
+
+    paginas = [p.extract_text() for p in PdfReader(PDF).pages]
+    version = re.search(r"Inicio Vigencia: (\S+)", paginas[0])[1]
+    articulos = separar(renglones(paginas))
     (DATOS / "articulos.json").write_text(json.dumps(articulos, ensure_ascii=False, indent=1))
-    largos = sorted(len(a["texto"]) for a in articulos)
-    print(f"{len(articulos)} artículos, {len({clave(a['articulo']) for a in articulos})} distintos")
-    print(f"letras: mediana {largos[len(largos) // 2]}, mayor {largos[-1]}")
+    print(f"Versión vigente desde {version}: {len(articulos)} artículos, {len({clave(a['articulo']) for a in articulos})} distintos")
 
 
 if __name__ == "__main__":
