@@ -343,3 +343,20 @@ Las mismas 100 preguntas de ajuste, con Qwen4-Max y dictámenes. No quedó anota
 - **Costo:** US$6,73 cada 1.000 respuestas, sin contar el corrector.
 
 El examen final queda preparado con `--examen`: 395 preguntas para la búsqueda y, con la misma regla de fecha, 216 para las respuestas. No se corrió.
+
+### 2026-12-25. Menos respuestas incompletas
+
+De las 36 incompletas, en 25 el asistente tenía a la vista el artículo que cita la oficial. Las instrucciones tenían parte de la culpa: máximo tres frases, prohibido calcular y demasiada cautela para concluir.
+
+Las mismas 100 preguntas de ajuste, con Qwen4-Max y dictámenes. No quedó anotada una predicción.
+
+| Instrucciones | Correcta | Incompleta | Con error | No respondió | Sin nota |
+|---|---|---|---|---|---|
+| Anteriores | 51 | 36 | 3 | 9 | 1 |
+| Primer ajuste: concluir, nombrar todos los puntos y explicar cálculos | 54 | 23 | 11 | 9 | 3 |
+| Segundo ajuste: no concluir a partir de lo que la ley no dice | 59 | 23 | 9 | 6 | 3 |
+
+- **Queda el segundo ajuste:** 10 pasaron a correctas y 2 dejaron de serlo.
+- **El costo es más errores: de 3 a 9.** Los leí, y esta división es a criterio mío. En 5 afirma algo que la Dirección del Trabajo contradice (72386, 62056, 61198, 61093, 72238); las dos primeras ya fallaban antes. En 3 dice "no encontré una regla" y la regla existe (60446, 60122, 118673). En 1 discute el nombre del descanso y describe bien lo demás (60113).
+- **Puede estar inflado:** las instrucciones salieron de leer las fallas de estas mismas preguntas. No conviene seguir ajustando contra ellas; el número que vale es el del examen.
+- **Costo:** US$7,59 cada 1.000 respuestas, contra 6,73. Son más largas: 115 palabras de mediana contra 94.
