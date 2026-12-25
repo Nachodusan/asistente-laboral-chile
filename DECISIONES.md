@@ -276,3 +276,13 @@ Leí las 43 preguntas en las que no acertó ninguno de los cuatro modelos y anot
 - **Regla para no hacer trampa:** no bajar solo los dictámenes que citan las preguntas. Se eligen por fecha, sin mirar las preguntas, o la medición queda inflada.
 - **Publicación:** no encontré condiciones de uso de la Dirección del Trabajo. Sus textos se usarían para redactar y se mostraría el enlace, no el texto.
 - No sé todavía cuántos dictámenes hay en total.
+
+### 2026-12-25. Los dictámenes desde 2014
+
+- **Qué se bajó:** los 889 que el sitio rotula como dictámenes, de 2014 a 2026. Los otros 7.517 documentos de esos años son ordinarios y quedaron afuera.
+- **Cómo se eligieron:** por fecha y tipo, sin mirar las preguntas.
+- **Qué se usa:** la ficha y el resumen oficial (mediana de 415 caracteres). El texto completo trae nombres y direcciones de quienes consultaron.
+- **Resúmenes que no sirven:** uno está vacío y unos 25 son muy cortos; varios dicen solo "Atiende presentación que indica".
+- **Vigencia:** 120 resúmenes hablan de reconsiderar, modificar o dejar sin efecto algo. El sitio no marca cuáles dejaron de valer, así que el asistente tendrá que mostrar la fecha.
+- **Corrijo el techo anterior:** de las 22 preguntas que dependían de un criterio, solo 8 citan un dictamen que ahora tenemos. Antes conté 11 con algo de 2014 en adelante, pero incluía ordinarios. Con estos dictámenes, Qwen pasaría de 48 a unas 56, no a 70, salvo que otro dictamen repita el mismo criterio.
+- **En todo el grupo de ajuste:** 186 preguntas citan un número de dictamen y en 71 (38%) tenemos al menos uno.
