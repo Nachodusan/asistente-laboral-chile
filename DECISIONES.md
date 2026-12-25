@@ -305,3 +305,23 @@ Las mismas 100 preguntas, con Qwen4-Max. No anoté una predicción antes de medi
 - **Tres sin nota:** el corrector no las calificó en la medición. Las volví a pasar: dos correctas y una con error.
 - **Costo:** US$6,94 cada 1.000 respuestas, contra 5,98. La búsqueda extra suma cerca de un segundo.
 - **En la página:** se muestra el número, el año y el enlace al sitio oficial, no el texto.
+
+### 2026-12-25. El Código pasa a ser el de Ley Chile
+
+- **Qué cambió:** el texto venía de la edición de la Dirección del Trabajo. Ahora viene del PDF de Ley Chile (Biblioteca del Congreso Nacional), versión vigente desde el 23 de julio de 2026. Son 714 artículos.
+- **Comparación con el anterior:** de 706 artículos, 669 tienen las mismas palabras.
+- **Artículos que estaban pegados a otros:** 18 ter, 152 quáter Ñ, 183-Ñ y 183-AA a 183-AE. Ahora están separados.
+- **Diferencias de fondo que vi:** el 415 (cantidad de jueces), el 431 y el 445 (defensa gratuita y costas). Queda lo que dice Ley Chile. No averigüé por qué difieren.
+- **Lo que se saca:** las notas al margen y las aclaraciones de los editores, que no son ley. Entre ellas están las que explican la entrada en vigencia gradual de la ley 21.561, así que el asistente no las lee.
+- **Condiciones de uso:** no encontré una licencia escrita de la Biblioteca. Hay que confirmarlo antes de publicar.
+
+La búsqueda, con las mismas 394 preguntas de ajuste:
+
+| Juntas + reranker | Primero | Entre los 5 primeros | Entre los 20 primeros |
+|---|---|---|---|
+| Edición de la Dirección del Trabajo | 231 | 312 (79%) | 342 |
+| Ley Chile | 230 | 310 (79%) | 341 |
+
+- **Queda igual:** dos preguntas entraron en los cinco primeros y cuatro salieron.
+- **Respuestas sin medir:** en 46 de las 100 preguntas cambió algo de lo que devuelve la búsqueda. La medición se cortó por falta de saldo en DeepInfra. El 54 de la página es de la edición anterior, y la página lo dice.
+- **Medición que se puede retomar:** cada respuesta se guarda al llegar, para no pagarla dos veces si se corta.

@@ -3,9 +3,11 @@
 Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
 Solo preguntas de ajuste revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
 Usa los artículos que ya encontró laboral.medir_busqueda.
+Guarda cada respuesta apenas llega: si se corta (por ejemplo, sin saldo), al repetir el comando sigue donde quedó.
 Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...] [--sin-dictamenes]
 """
 
+import hashlib
 import json
 import random
 import statistics
@@ -19,11 +21,12 @@ from laboral.articulos import clave
 from laboral.bajar import DATOS, SEMILLA
 from laboral.criterios import buscar_dictamenes
 from laboral.partes import agrupar_incisos
-from laboral.responder import MODELO, con_remisiones, redactar
+from laboral.responder import MODELO, armar_mensajes, con_remisiones, redactar
 from laboral.separar import SEPARACION
 from laboral.significado import crear_embeddings
 
 CORRECTOR = "zai-org/GLM-5.3"
+A_MEDIAS = DATOS / "respuestas_a_medias"
 NOTAS = ("correcta", "incompleta", "error", "no_responde")
 PROMPT = """Corriges respuestas sobre el Código del Trabajo de Chile. Recibes la pregunta, la respuesta oficial de la Dirección del Trabajo, los artículos (y a veces dictámenes) que leyó el asistente y la respuesta del asistente.
 
@@ -84,21 +87,36 @@ def main() -> None:
     criterios = {p["numero"]: buscar_dictamenes(p["pregunta"], v) if con_dictamenes else [] for p, v in zip(preguntas, consultas)}
 
     def uno(modelo: str, p: dict, consulta) -> dict:
+        # El nombre depende de todo lo que lee el modelo: si cambia la ley o un dictamen, se vuelve a preguntar.
         claves = primeros[p["numero"]]
         elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
         articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
+        leido = json.dumps([modelo, PROMPT, armar_mensajes(p["pregunta"], articulos, criterios[p["numero"]]), p["respuesta"]])
+        guardada = A_MEDIAS / f"{hashlib.sha256(leido.encode()).hexdigest()[:24]}.json"
+        if guardada.exists():
+            return json.loads(guardada.read_text())
         r = redactar(p["pregunta"], articulos, modelo, dictamenes=criterios[p["numero"]])
         nota = corregir(p, articulos, r.texto, criterios[p["numero"]]) if r.texto else {"nota": "no_responde", "motivo": ""}
         citados = {clave(a) for a in p["articulos"]}
-        return {"numero": p["numero"], "pregunta": p["pregunta"], "respuesta": r.texto, **nota,
+        fila = {"numero": p["numero"], "pregunta": p["pregunta"], "respuesta": r.texto, **nota,
                 "dictamenes": [d["numero"] for d in criterios[p["numero"]]],
                 "tenia_el_articulo": bool(citados & {clave(a["articulo"]) for a in articulos}),
                 "segundos": round(r.segundos, 2), "entrada": r.tokens_entrada, "salida": r.tokens_salida}
+        guardada.write_text(json.dumps(fila, ensure_ascii=False))
+        return fila
 
+    A_MEDIAS.mkdir(exist_ok=True)
     with ThreadPoolExecutor(12 * len(modelos)) as pool:
         tareas = {m: [pool.submit(uno, m, p, c) for p, c in zip(preguntas, consultas)] for m in modelos}
         for modelo, pendientes in tareas.items():
+            errores = [e for t in pendientes if (e := t.exception())]
+            if errores:
+                print(f"{modelo}: faltan {len(errores)} de {len(pendientes)}. Al repetir el comando sigue con esas. {errores[0]}")
+                continue
             filas = [t.result() for t in pendientes]
+            for f in A_MEDIAS.glob("*.json"):  # ya está completa: la próxima medición empieza de cero
+                if json.loads(f.read_text()) in filas:
+                    f.unlink()
             (DATOS / f"respuestas_{modelo.split('/')[-1]}{'_dictamenes' if con_dictamenes else ''}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
             resumir(modelo, filas)
 
