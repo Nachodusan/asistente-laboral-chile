@@ -3,7 +3,7 @@
 Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
 Solo preguntas de ajuste revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
 Usa los artículos que ya encontró laboral.medir_busqueda.
-Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo]
+Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...]
 """
 
 import json
@@ -53,9 +53,19 @@ def corregir(pregunta: dict, articulos: list[dict], respuesta: str) -> dict:
     return {"nota": "sin_corregir", "motivo": "el corrector no devolvió una nota"}
 
 
+def resumir(modelo: str, filas: list[dict]) -> None:
+    cuenta = Counter(f["nota"] for f in filas)
+    print(f"{modelo}: {len(filas)} preguntas")
+    for nota, n in cuenta.most_common():
+        print(f"  {nota:13} {n} ({n / len(filas):.0%}), con el artículo citado a la vista: {sum(f['tenia_el_articulo'] for f in filas if f['nota'] == nota)}")
+    entrada, salida = precios()[modelo]
+    costo = sum(f["entrada"] * entrada + f["salida"] * salida for f in filas) / len(filas) * 1000
+    print(f"  mediana {statistics.median(f['segundos'] for f in filas):.1f} s, US${costo:.2f} cada 1.000 respuestas", flush=True)
+
+
 def main() -> None:
     cantidad = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-    modelo = sys.argv[2] if len(sys.argv) > 2 else MODELO
+    modelos = sys.argv[2:] or [MODELO]
     ajuste = set(json.loads(SEPARACION.read_text())["ajuste"])
     todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
     preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in ajuste and p["fecha"] >= "2024"]
@@ -68,8 +78,7 @@ def main() -> None:
     vectores = dict(zip(llaves, crear_embeddings([fragmentos[c][i] for c, i in llaves], lote=32).astype("float32")))
     consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
 
-    def uno(par: tuple) -> dict:
-        p, consulta = par
+    def uno(modelo: str, p: dict, consulta) -> dict:
         claves = primeros[p["numero"]]
         elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
         articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
@@ -80,16 +89,12 @@ def main() -> None:
                 "tenia_el_articulo": bool(citados & {clave(a["articulo"]) for a in articulos}),
                 "segundos": round(r.segundos, 2), "entrada": r.tokens_entrada, "salida": r.tokens_salida}
 
-    with ThreadPoolExecutor(12) as pool:
-        filas = list(pool.map(uno, zip(preguntas, consultas)))
-    cuenta = Counter(f["nota"] for f in filas)
-    print(f"{modelo}: {len(filas)} preguntas")
-    for nota, n in cuenta.most_common():
-        print(f"  {nota:13} {n} ({n / len(filas):.0%}), con el artículo citado a la vista: {sum(f['tenia_el_articulo'] for f in filas if f['nota'] == nota)}")
-    entrada, salida = precios()[modelo]
-    costo = sum(f["entrada"] * entrada + f["salida"] * salida for f in filas) / len(filas) * 1000
-    print(f"  mediana {statistics.median(f['segundos'] for f in filas):.1f} s, US${costo:.2f} cada 1.000 respuestas")
-    (DATOS / f"respuestas_{modelo.split('/')[-1]}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
+    with ThreadPoolExecutor(12 * len(modelos)) as pool:
+        tareas = {m: [pool.submit(uno, m, p, c) for p, c in zip(preguntas, consultas)] for m in modelos}
+        for modelo, pendientes in tareas.items():
+            filas = [t.result() for t in pendientes]
+            (DATOS / f"respuestas_{modelo.split('/')[-1]}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
+            resumir(modelo, filas)
 
 
 if __name__ == "__main__":

@@ -237,3 +237,23 @@ Yo esperaba 8 de cada 10 correctas. Con 100 preguntas de ajuste y `gpt-oss-120b`
 - **La ley sola no siempre alcanza:** varias respuestas oficiales salen de dictámenes, como quién puede ceder horas sindicales o el máximo de ruido, que está en otra norma.
 - **Error más preocupante:** dijo que las jefaturas deben marcar asistencia. La oficial dice que no, si están excluidas del límite de jornada.
 - **El corrector:** leí todos los errores y las incompletas, y 13 de las correctas. Es exigente con los detalles, pero sus errores marcados son casi todos reales. En 6 no dio nota al primer intento; se corrigieron de nuevo.
+
+### 2026-12-24. Comparación de cuatro modelos para redactar
+
+Las mismas 100 preguntas de ajuste, los mismos artículos, las mismas instrucciones y razonamiento bajo en todos. No anoté una predicción antes de medir.
+
+| Modelo | Correcta | Incompleta | Con error | No respondió | Sin nota | Mediana | US$ cada 1.000 |
+|---|---|---|---|---|---|---|---|
+| gpt-oss-120b (el actual) | 37 | 26 | 13 | 24 | 0 | - | 0,13 |
+| DeepSeek-V4-Pro-0813 | 41 | 22 | 6 | 30 | 1 | 10,2 s | 6,08 |
+| Qwen4-Max | 48 | 34 | 6 | 11 | 1 | 6,6 s | 5,98 |
+| gemini-3.7-flash | 43 | 20 | 2 | 35 | 0 | 2,8 s | 2,86 |
+
+- **Mejor resultado:** Qwen4-Max. Frente al actual acierta 17 que el otro no, y pierde 6. Los errores bajan de 13 a 6.
+- **El más prudente:** gemini-3.7-flash, con 2 errores, pero no responde 35.
+- **Diferencias chicas:** con 100 preguntas, la ventaja de Qwen sobre Gemini y DeepSeek en correctas no es concluyente.
+- **Cambiar de modelo no alcanza:** en 43 preguntas ninguno de los cuatro acertó.
+- **Qué falta:** leí todos los errores de los tres modelos nuevos y las incompletas de Qwen. Muchas dependen de criterios de la Dirección del Trabajo o de otras normas que no están en el Código: fórmulas de horas extra, Decreto 44, cesión de horas sindicales. En otras, la búsqueda no trajo el artículo, como el 22 para las jefaturas.
+- **Sin nota:** la 61075, en DeepSeek y Qwen. El corrector no la calificó ni al repetirla.
+- **DeepSeek:** 2 respuestas llegaron al límite de 3.000 tokens y cuentan como no respondidas.
+- La página sigue con `gpt-oss-120b` hasta decidir.

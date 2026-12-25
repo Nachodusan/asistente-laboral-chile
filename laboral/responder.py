@@ -67,7 +67,7 @@ def redactar(pregunta: str, articulos: list[dict], modelo: str = MODELO, esfuerz
     inicio = time.perf_counter()
     r = cliente_deepinfra().chat.completions.create(
         model=modelo, messages=armar_mensajes(pregunta, articulos), temperature=0, max_tokens=3000,
-        reasoning_effort=esfuerzo if "gpt-oss" in modelo else "none")
+        reasoning_effort=esfuerzo)
     crudo = re.sub(r"[\u202f\u00a0]", " ", r.choices[0].message.content or "").replace("\u2011", "-").replace("**", "")
     texto = ordenar_citas(crudo, {clave(a["articulo"]) for a in articulos})
     # Sin una cita válida no hay cómo comprobarla, así que no se muestra.
