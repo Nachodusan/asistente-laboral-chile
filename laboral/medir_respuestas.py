@@ -3,7 +3,7 @@
 Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
 Solo preguntas de ajuste revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
 Usa los artículos que ya encontró laboral.medir_busqueda.
-Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...]
+Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...] [--sin-dictamenes]
 """
 
 import json
@@ -17,6 +17,7 @@ from asistente.embeddings import cliente_deepinfra
 from evaluacion.medir_respuestas import precios
 from laboral.articulos import clave
 from laboral.bajar import DATOS, SEMILLA
+from laboral.criterios import buscar_dictamenes
 from laboral.partes import agrupar_incisos
 from laboral.responder import MODELO, con_remisiones, redactar
 from laboral.separar import SEPARACION
@@ -24,19 +25,20 @@ from laboral.significado import crear_embeddings
 
 CORRECTOR = "zai-org/GLM-5.3"
 NOTAS = ("correcta", "incompleta", "error", "no_responde")
-PROMPT = """Corriges respuestas sobre el Código del Trabajo de Chile. Recibes la pregunta, la respuesta oficial de la Dirección del Trabajo, los artículos que leyó el asistente y la respuesta del asistente.
+PROMPT = """Corriges respuestas sobre el Código del Trabajo de Chile. Recibes la pregunta, la respuesta oficial de la Dirección del Trabajo, los artículos (y a veces dictámenes) que leyó el asistente y la respuesta del asistente.
 
 Elige una nota:
 - "correcta": dice lo mismo que la oficial en lo que se pregunta. Puede tener menos detalles si a la persona no le cambia qué hacer.
 - "incompleta": lo que dice es cierto, pero le falta algo de la oficial que le cambia la respuesta a la persona.
-- "error": contradice la oficial o la ley, o afirma algo que no está en los artículos ni en la oficial.
+- "error": contradice la oficial o la ley, o afirma algo que no está en los artículos, en los dictámenes ni en la oficial.
 Si tiene cosas bien y una afirmación falsa, es "error".
 
 Responde solo JSON: {"motivo": "una frase", "nota": "..."}"""
 
 
-def corregir(pregunta: dict, articulos: list[dict], respuesta: str) -> dict:
+def corregir(pregunta: dict, articulos: list[dict], respuesta: str, dictamenes: list[dict] = []) -> dict:
     ley = "\n\n".join(f"Artículo {a['articulo']}: {a['texto']}" for a in articulos)
+    ley += "".join(f"\n\nDictamen {d['numero']} de {d['fecha']}: {d['resumen']}" for d in dictamenes)
     mensajes = [{"role": "system", "content": PROMPT}, {"role": "user", "content":
                 f"<ley>\n{ley}\n</ley>\n\n<pregunta>{pregunta['pregunta']}</pregunta>\n\n"
                 f"<oficial>{pregunta['respuesta']}</oficial>\n\n<asistente>{respuesta}</asistente>"}]
@@ -63,8 +65,10 @@ def resumir(modelo: str, filas: list[dict]) -> None:
 
 
 def main() -> None:
-    cantidad = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-    modelos = sys.argv[2:] or [MODELO]
+    argumentos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    con_dictamenes = "--sin-dictamenes" not in sys.argv
+    cantidad = int(argumentos[0]) if argumentos else 100
+    modelos = argumentos[1:] or [MODELO]
     ajuste = set(json.loads(SEPARACION.read_text())["ajuste"])
     todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
     preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in ajuste and p["fecha"] >= "2024"]
@@ -77,14 +81,17 @@ def main() -> None:
     vectores = dict(zip(llaves, crear_embeddings([fragmentos[c][i] for c, i in llaves], lote=32).astype("float32")))
     consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
 
+    criterios = {p["numero"]: buscar_dictamenes(p["pregunta"], v) if con_dictamenes else [] for p, v in zip(preguntas, consultas)}
+
     def uno(modelo: str, p: dict, consulta) -> dict:
         claves = primeros[p["numero"]]
         elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
         articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
-        r = redactar(p["pregunta"], articulos, modelo)
-        nota = corregir(p, articulos, r.texto) if r.texto else {"nota": "no_responde", "motivo": ""}
+        r = redactar(p["pregunta"], articulos, modelo, dictamenes=criterios[p["numero"]])
+        nota = corregir(p, articulos, r.texto, criterios[p["numero"]]) if r.texto else {"nota": "no_responde", "motivo": ""}
         citados = {clave(a) for a in p["articulos"]}
         return {"numero": p["numero"], "pregunta": p["pregunta"], "respuesta": r.texto, **nota,
+                "dictamenes": [d["numero"] for d in criterios[p["numero"]]],
                 "tenia_el_articulo": bool(citados & {clave(a["articulo"]) for a in articulos}),
                 "segundos": round(r.segundos, 2), "entrada": r.tokens_entrada, "salida": r.tokens_salida}
 
@@ -92,7 +99,7 @@ def main() -> None:
         tareas = {m: [pool.submit(uno, m, p, c) for p, c in zip(preguntas, consultas)] for m in modelos}
         for modelo, pendientes in tareas.items():
             filas = [t.result() for t in pendientes]
-            (DATOS / f"respuestas_{modelo.split('/')[-1]}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
+            (DATOS / f"respuestas_{modelo.split('/')[-1]}{'_dictamenes' if con_dictamenes else ''}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1))
             resumir(modelo, filas)
 
 

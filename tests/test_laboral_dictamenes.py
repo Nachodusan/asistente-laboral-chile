@@ -22,3 +22,29 @@ def test_del_dictamen_guarda_el_resumen_y_no_el_texto_con_nombres():
     ficha = leer_dictamen(pagina)
     assert ficha == {"titulo": "ORD. Nº2358/26", "fecha": "2014-06-27", "materias": "Quórum;",
                      "resumen": "Debe considerarse el universo de trabajadores."}
+
+
+def test_cita_dictamenes_solo_si_los_leyo():
+    from laboral.responder import armar_mensajes, ordenar_citas
+    texto = "Sí se puede [dict. 1389/7]. Con límites [art. 22] [dictamen N° 5.667/33] [dict. 1/1]."
+    assert ordenar_citas(texto, {"22"}, {"1389/7": "118", "5667/33": "117"}) == "Sí se puede [[d118]]. Con límites [[22]] [[d117]]."
+    sin = armar_mensajes("¿?", [])
+    assert "ictamen" not in sin[0]["content"] + sin[1]["content"]
+
+
+def test_corta_los_resumenes_largos_sin_perder_texto():
+    from laboral.criterios import LARGO, numero, pedazos
+    oraciones = [f"Punto {i} sobre la jornada de trabajo pactada." for i in range(60)]
+    cortados = pedazos({"materias": "Jornada;", "resumen": " ".join(oraciones)})
+    assert len(cortados) > 1 and all(len(c) < LARGO + 60 for c in cortados)
+    assert " ".join(c.removeprefix("Jornada;\n") for c in cortados) == " ".join(oraciones)
+    assert numero("ORD. N°5.250/87") == "5250/87"
+
+
+def test_un_dictamen_reemplazado_lleva_al_mas_nuevo():
+    from laboral.criterios import reemplazos
+    base = {"materias": ""}
+    todos = [{**base, "id": "a", "titulo": "ORD. N°838/28", "fecha": "2023-06-12", "resumen": "Puede negociar."},
+             {**base, "id": "b", "titulo": "ORD. N°308/29", "fecha": "2026-06-23", "resumen": "Se reconsidera íntegramente el Dictamen N°838/028 de 12.06.2023."},
+             {**base, "id": "c", "titulo": "ORD. N°10/1", "fecha": "2026-07-01", "resumen": "Deniega reconsideración de dictamen N°308/29."}]
+    assert reemplazos(todos) == {"a": "b"}

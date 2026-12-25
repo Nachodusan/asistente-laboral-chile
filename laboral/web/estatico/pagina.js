@@ -30,11 +30,13 @@ function tarjeta(a) {
       crear("button", { type: "button", className: "enlace", textContent: "Ver el artículo completo", onclick: () => abrir(a) })));
 }
 
-function conCitas(texto, nombres) {
+function conCitas(texto, nombres, dictamenes) {
   // El servidor deja las citas como [[67]] y solo de artículos que el modelo leyó.
   return crear("p", {}, ...texto.split(/(\[\[\w+\]\])/).map((t) => {
     const clave = t.match(/^\[\[(\w+)\]\]$/)?.[1];
     if (!clave) return t;
+    const d = dictamenes[clave];
+    if (d) return crear("a", { className: "cita dictamen", href: d.enlace, target: "_blank", rel: "noopener", title: "Dictamen en el sitio de la Dirección del Trabajo", textContent: `dictamen ${d.numero} (${d.anio}) ↗` });
     const a = vistos.get(clave) ?? { clave, articulo: nombres[clave], parte: -1 };
     return crear("button", { type: "button", className: "cita", textContent: `art. ${a.articulo}`, onclick: () => abrir(a) });
   }));
@@ -52,9 +54,9 @@ async function redactar(r, caja) {
       body: JSON.stringify({ texto: r.pregunta, articulos: r.articulos.map(({ clave, parte }) => ({ clave, parte })) }),
     });
     if (!pedido.ok) throw new Error(pedido.status);
-    const { respuesta, nombres } = await pedido.json();
+    const { respuesta, nombres, dictamenes } = await pedido.json();
     nodos = respuesta
-      ? [conCitas(respuesta, nombres), crear("p", { className: "nota", textContent: "Respuesta escrita por una inteligencia artificial. Revisa los artículos antes de decidir algo." })]
+      ? [conCitas(respuesta, nombres, dictamenes), crear("p", { className: "nota", textContent: "Respuesta escrita por una inteligencia artificial. Revisa las fuentes antes de decidir algo." })]
       : [crear("p", { textContent: "Estos artículos no alcanzan para responder tu pregunta. Puede estar en otra ley, o faltar algún detalle en la pregunta." })];
   } catch {
     nodos = [crear("p", { className: "nota", textContent: "Ahora no podemos escribir la respuesta. Abajo están los artículos que encontramos." })];

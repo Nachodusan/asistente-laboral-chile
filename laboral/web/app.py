@@ -22,6 +22,7 @@ from asistente.base import conectar
 from laboral.articulos import clave
 from laboral.bajar import DATOS
 from laboral.buscador import buscar
+from laboral.criterios import buscar_dictamenes, vectores
 from laboral.partes import agrupar_incisos
 from laboral.responder import con_remisiones, redactar
 
@@ -36,7 +37,8 @@ turno = Lock()  # los modelos atienden de a una pregunta
 @asynccontextmanager
 async def preparar(_: FastAPI):
     with conectar() as con:
-        buscar(con, "¿Cuánto dura la jornada?")  # deja los modelos cargados antes de la primera pregunta
+        buscar(con, "¿Cuánto dura la jornada?")
+        vectores()  # deja los modelos cargados antes de la primera pregunta
     yield
 
 
@@ -87,14 +89,21 @@ def redactar_respuesta(p: PedidoDeRespuesta) -> dict:
         fragmentos = [" ".join(agrupar_incisos(a)[e.parte]) for a, e in zip(elegidos, p.articulos)]
     except (KeyError, IndexError):
         raise HTTPException(404, "No existe ese artículo") from None
+    from laboral.significado import crear_embeddings
+
+    with turno:
+        criterios = buscar_dictamenes(p.texto, crear_embeddings([p.texto])[0].astype("float32"))
     try:
-        r = redactar(p.texto, con_remisiones(elegidos, fragmentos, articulos()))
+        r = redactar(p.texto, con_remisiones(elegidos, fragmentos, articulos()), dictamenes=criterios)
     except (openai.OpenAIError, RuntimeError) as error:
         registro.warning("DeepInfra no disponible: %s", type(error).__name__)
         raise HTTPException(503, "Ahora no se pueden redactar respuestas") from None
     registro.info("respuesta: %.1f s, %d + %d tokens", r.segundos, r.tokens_entrada, r.tokens_salida)
     citados = dict.fromkeys(re.findall(r"\[\[(\w+)\]\]", r.texto or ""))
-    return {"respuesta": r.texto, "nombres": {c: articulos()[c]["articulo"] for c in citados}}
+    # De los dictámenes se muestra el enlace al sitio oficial, no el texto.
+    return {"respuesta": r.texto, "nombres": {c: articulos()[c]["articulo"] for c in citados if c in articulos()},
+            "dictamenes": {f"d{d['id']}": {"numero": d["numero"], "anio": d["fecha"][:4], "enlace": d["enlace"]}
+                           for d in criterios if f"d{d['id']}" in citados}}
 
 
 @app.get("/api/articulos/{clave_articulo}")

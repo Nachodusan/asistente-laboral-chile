@@ -286,3 +286,22 @@ Leí las 43 preguntas en las que no acertó ninguno de los cuatro modelos y anot
 - **Vigencia:** 120 resúmenes hablan de reconsiderar, modificar o dejar sin efecto algo. El sitio no marca cuáles dejaron de valer, así que el asistente tendrá que mostrar la fecha.
 - **Corrijo el techo anterior:** de las 22 preguntas que dependían de un criterio, solo 8 citan un dictamen que ahora tenemos. Antes conté 11 con algo de 2014 en adelante, pero incluía ordinarios. Con estos dictámenes, Qwen pasaría de 48 a unas 56, no a 70, salvo que otro dictamen repita el mismo criterio.
 - **En todo el grupo de ajuste:** 186 preguntas citan un número de dictamen y en 71 (38%) tenemos al menos uno.
+
+### 2026-12-25. El asistente también lee dictámenes
+
+Las mismas 100 preguntas, con Qwen4-Max. No anoté una predicción antes de medir.
+
+| | Correcta | Incompleta | Con error | No respondió | Sin nota |
+|---|---|---|---|---|---|
+| Solo el Código | 48 | 34 | 6 | 11 | 1 |
+| Con dictámenes | 52 | 29 | 7 | 12 | 0 |
+| Con dictámenes, sin los reemplazados | 54 | 28 | 6 | 12 | 0 |
+
+- **Cómo se suman:** la búsqueda de artículos queda igual. Aparte, busca en 864 resúmenes (se descartan los de menos de 60 letras) y pasa hasta tres con nota de 0,3 o más. El 0,3 lo elegí mirando 30 preguntas de ajuste, antes de medir.
+- **Dictámenes reemplazados:** en dos preguntas usó el 838/28, de 2023, que el 308/29 de junio de 2026 reconsideró por completo. Ahora, si uno nuevo dice que reconsidera o deja sin efecto a otro, se usa el nuevo. Detecta 24. No detecta los cambios que el resumen no menciona.
+- **El 54 no es una medición nueva completa:** repetí solo las tres preguntas a las que les cambiaron los dictámenes. La regla salió de mirar estas mismas preguntas, así que puede estar algo inflado.
+- **La mejora no es concluyente:** 9 pasaron a correctas y 3 dejaron de serlo. De las 9, 5 citan un dictamen.
+- **El corrector varía:** en la 62056 la respuesta fue casi igual y la nota pasó de incompleta a error.
+- **Tres sin nota:** el corrector no las calificó en la medición. Las volví a pasar: dos correctas y una con error.
+- **Costo:** US$6,94 cada 1.000 respuestas, contra 5,98. La búsqueda extra suma cerca de un segundo.
+- **En la página:** se muestra el número, el año y el enlace al sitio oficial, no el texto.
