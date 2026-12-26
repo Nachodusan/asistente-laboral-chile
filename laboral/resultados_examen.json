@@ -1,0 +1,37 @@
+{
+ "preguntas": 395,
+ "busquedas": [
+  {
+   "nombre": "palabras",
+   "primero": 147,
+   "primeros_5": 246,
+   "primeros_20": 304
+  },
+  {
+   "nombre": "significado",
+   "primero": 216,
+   "primeros_5": 303,
+   "primeros_20": 348
+  },
+  {
+   "nombre": "juntas",
+   "primero": 185,
+   "primeros_5": 288,
+   "primeros_20": 344
+  },
+  {
+   "nombre": "juntas + reranker",
+   "primero": 236,
+   "primeros_5": 320,
+   "primeros_20": 344
+  }
+ ],
+ "respuestas": {
+  "preguntas": 110,
+  "correcta": 76,
+  "incompleta": 19,
+  "error": 5,
+  "no_responde": 8,
+  "sin_corregir": 2
+ }
+}

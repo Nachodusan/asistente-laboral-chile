@@ -138,9 +138,11 @@ async function cargarPanel() {
   const p = await r.json();
   const total = p.preguntas;
   const final = p.busquedas.find((b) => b.nombre === ELEGIDA);
-  $("#logro").textContent = `${final.primeros_5} de ${total}`;
-  $("#como").textContent = `Usamos preguntas reales que publica la Dirección del Trabajo, con el artículo que cita en cada respuesta. Se cuenta como acierto si alguno de los artículos citados aparece entre los primeros cinco, de ${p.articulos} posibles. En ${final.primero} salió primero.`;
-  $("#examen").textContent = `Con estas ${total} preguntas ajustamos el buscador, así que el número podría ser algo optimista. Otras ${p.examen} están apartadas para un examen final que se corre una sola vez, y todavía está pendiente.`;
+  const n = p.respuestas;
+  $("#logro").textContent = `${n.correcta} de ${n.preguntas}`;
+  $("#notas").textContent = `De las demás, ${n.incompleta} quedaron incompletas, ${n.error} tenían algún error, en ${n.no_responde} dijo que no encontraba la respuesta y ${n.sin_corregir} quedaron sin nota.`;
+  $("#como").textContent = "Son preguntas reales que publica la Dirección del Trabajo, elegidas al azar entre las que revisó desde 2024.";
+  $("#busqueda").textContent = `La búsqueda se midió aparte, con ${total} preguntas: en ${final.primeros_5} encontró un artículo citado por la Dirección entre los primeros cinco, de ${p.articulos} posibles. En ${final.primero} salió primero.`;
   $("#grafico").replaceChildren(...p.busquedas.map((b) => {
     const barra = crear("div", { className: "barra" });
     barra.style.width = `${(b.primeros_5 / total) * 100}%`;

@@ -411,3 +411,31 @@ Se midió gratis, con las 88 preguntas de ajuste desde 2024 cuya respuesta ofici
 **Qué no se midió:** las respuestas completas con estos cambios. Se leyeron 14 preguntas de ajuste, 13 de ellas fuera de las 100. Los 59 de 100 son de antes.
 
 **El examen de respuestas baja de 130 a 110 preguntas.** Con más dictámenes cada una cuesta unos US$0,014 y quedan cerca de US$1,68. Sigue sin mirarse ninguna.
+
+### 2026-12-26. Examen final
+
+Se corrió una sola vez, con el asistente guardado en `19b95c0` y preguntas apartadas desde el principio. No quedó anotada una predicción.
+
+**Respuestas: 110 preguntas al azar de las 216 revisadas desde 2024.**
+
+| Correcta | Incompleta | Con error | No respondió | Sin nota |
+|---|---|---|---|---|
+| 76 (69%) | 19 (17%) | 5 (5%) | 8 (7%) | 2 (2%) |
+
+- **Margen:** con 110 preguntas, el valor real estaría entre 60% y 77% (95% de confianza). No cuenta los errores del corrector.
+- **Contra los 59 de 100 del ajuste:** son otras preguntas y otra versión del asistente. No se puede decir cuánto aportó cada cambio.
+- **Las dos sin nota,** leídas por mí: la 104836 coincide con la oficial y la 61216 la contradice. En el resultado quedan sin nota.
+
+**Los cinco errores**
+
+| Pregunta | Qué pasó |
+|---|---|
+| 93833 | Usó un dictamen de 2004 ("anticipación prudencial"); hoy el plazo es entre 45 y 90 días hábiles |
+| 72379 | No conocía la excepción cuando dos sindicatos firman juntos |
+| 60056 | Empezó con "sí" donde la oficial empieza con "no, salvo excepciones" |
+| 60074 | Empezó con "no" y no vio el caso en que la empresa acepta otra sala cuna |
+| 60101 | No concluyó que la hora de alimentación es por cada hijo |
+
+**Búsqueda: 395 preguntas.** El artículo citado salió primero en 236 (60%) y entre los cinco primeros en 320 (81%). En el ajuste fueron 230 y 310 de 394 (58% y 79%): no hay señal de sobreajuste.
+
+**Desde ahora estas preguntas ya se vieron.** Si el asistente cambia, este número sigue siendo el de la versión `19b95c0`, y para medir de nuevo hacen falta preguntas que no se hayan usado. De las 216 quedan 106 sin mirar en respuestas.

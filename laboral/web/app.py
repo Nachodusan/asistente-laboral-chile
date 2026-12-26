@@ -116,9 +116,8 @@ def articulo(clave_articulo: str) -> dict:
 
 @app.get("/api/panel")
 def panel() -> dict:
-    separacion = json.loads((RAIZ / "separacion.json").read_text())
-    return {**json.loads((RAIZ / "resultados.json").read_text()),
-            "examen": len(separacion["examen"]), "articulos": len(articulos())}
+    """El examen final: preguntas que no se usaron para ajustar nada."""
+    return {**json.loads((RAIZ / "resultados_examen.json").read_text()), "articulos": len(articulos())}
 
 
 @app.get("/")
