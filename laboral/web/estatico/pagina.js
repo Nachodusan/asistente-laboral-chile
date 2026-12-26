@@ -27,6 +27,7 @@ function tarjeta(a) {
     crear("div", { className: "cuerpo" },
       crear("p", { className: "lugar", textContent: oracion(a.ubicacion.at(-1)) }),
       crear("div", { className: "ley" }, ...a.fragmento.map((t) => parrafo(t, false))),
+      a.vigencia && crear("p", { className: "nota", textContent: a.vigencia }),
       crear("button", { type: "button", className: "enlace", textContent: "Ver el artículo completo", onclick: () => abrir(a) })));
 }
 
@@ -106,9 +107,9 @@ async function preguntar(evento) {
 
 async function abrir(a) {
   const r = await fetch(`/api/articulos/${encodeURIComponent(a.clave)}`);
-  const partes = r.ok ? (await r.json()).partes : [["No se pudo abrir este artículo."]];
+  const { partes, vigencia } = r.ok ? await r.json() : { partes: [["No se pudo abrir este artículo."]] };
   $("#visor-titulo").textContent = `Artículo ${a.articulo}`;
-  $("#visor-texto").replaceChildren(...partes.flatMap((p, i) => p.map((t) => parrafo(t, r.ok && i === a.parte))));
+  $("#visor-texto").replaceChildren(...partes.flatMap((p, i) => p.map((t) => parrafo(t, r.ok && i === a.parte))), ...(vigencia ? [crear("p", { className: "nota", textContent: vigencia })] : []));
   $("#visor").showModal();
   const marcado = $("#visor-texto mark");
   $("#visor").scrollTop = marcado ? Math.max(0, marcado.parentElement.offsetTop - 120) : 0;

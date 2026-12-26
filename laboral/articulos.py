@@ -37,11 +37,13 @@ def separar(lineas: list[str]) -> list[dict]:
     desde = next(i for i, x in enumerate(lineas) if INICIO.match(x))
     hasta = next(i for i, x in enumerate(lineas) if re.fullmatch(r"\s*ART[ÍI]CULOS TRANSITORIOS\s*", x))
     ruta, articulos, nivel, en_nota = ["", "TÍTULO PRELIMINAR", "", ""], [], None, False
+    notas: list[str] = []  # una por artículo
     for linea in lineas[desde:hasta]:
         if not linea.strip():
             continue
         en_nota = bool(NOTA.match(linea)) or en_nota and not (DIVISION.match(linea) or INICIO.match(linea))
         if en_nota:
+            notas[-1] += " " + linea.strip()
             continue
         if division := DIVISION.match(linea):
             nombre = division[1].upper()
@@ -50,6 +52,7 @@ def separar(lineas: list[str]) -> list[dict]:
         elif inicio := INICIO.match(linea):
             numero = " ".join(re.sub(r"[°º.]", " ", inicio[1] + inicio[2] + inicio[3]).split()).replace(" Bis", " bis")
             articulos.append({"articulo": numero, "ubicacion": " > ".join(x for x in ruta if x), "texto": inicio[4].strip()})
+            notas.append("")
             nivel = None
         elif nivel is not None:
             ruta[nivel] = f"{ruta[nivel]} {linea.strip()}".strip()
@@ -59,7 +62,16 @@ def separar(lineas: list[str]) -> list[dict]:
             union = "\n" if re.match(r"\s{2,}", linea) else " "
             articulos[-1]["texto"] += union + " ".join(linea.split())
     # A dos artículos les repite el número adentro: "Art. 347.- Art. 347.- Convocatoria".
-    return [{**a, "texto": re.sub(r"^Art\. \d+\.- ", "", a["texto"].strip())} for a in articulos]
+    return [{**a, "texto": re.sub(r"^Art\. \d+\.- ", "", a["texto"].strip()), **gradual(n, a["texto"])} for a, n in zip(articulos, notas)]
+
+
+def gradual(nota: str, texto: str) -> dict:
+    """La única nota que cambia la respuesta: el tope de horas que baja de a poco (ver laboral.vigencia)."""
+    tipo, final = ("mensuales", "setenta y dos") if "180 horas" in nota else ("semanales", "cuarenta")
+    # La nota del artículo 31 no corresponde: ese texto no nombra el tope.
+    if "21561" not in nota or "forma gradual" not in nota or not re.search(rf"{final} (?:horas|semanales)", texto):
+        return {}
+    return {"gradual": tipo}
 
 
 def main() -> None:

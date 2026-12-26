@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from asistente.embeddings import cliente_deepinfra
 from laboral.articulos import clave
+from laboral.vigencia import vigencia
 
 MODELO = "Qwen/Qwen4-Max"
 NO_ESTA = "NO_ESTA"
@@ -32,6 +33,7 @@ Responde la pregunta usando solo los artículos que te paso. No agregues nada qu
 - No digas "siempre", "nunca" o "no pueden" si algún artículo permite una excepción: nómbrala.
 - Si te cuentan una situación, no la juzgues como cierta: di "podría ser" y qué exige la ley para que lo sea.
 - Usa de una a cuatro frases cortas, y hasta seis solo si te piden una lista o un cálculo. En palabras simples y tratando de "tú". Sin títulos, listas ni negritas.
+- Si un artículo trae <vigencia>, responde con el número que rige hoy, aunque el texto diga otro, y menciona cuándo cambia.
 - Copia exactos los plazos, montos y porcentajes. No supongas datos que la persona no dio.
 - Después de cada afirmación, cita el artículo donde está escrita, así: [art. 67]. Si son dos, así: [art. 67] [art. 70].
 - Si los artículos responden solo una parte importante, responde esa parte y di qué no encontraste. Si la respuesta está completa, no agregues comentarios.
@@ -44,6 +46,8 @@ PROMPT_DICTAMENES = """
 También te paso dictámenes de la Dirección del Trabajo, que explican cómo se aplica la ley. Puedes usarlos igual que los artículos.
 - Úsalos solo si tratan justo lo que se pregunta. Si hablan de una empresa o un grupo en particular, no los presentes como regla para todos.
 - Si un dictamen contradice un artículo, vale el artículo. Si dos dictámenes se contradicen, vale el más nuevo.
+- Un dictamen antiguo puede describir una ley que ya cambió. Toma los plazos, horas, montos y requisitos de los artículos, no del dictamen, y no uses un dictamen que dependa de una regla que los artículos ya no dicen.
+- No nombres a las personas ni a las empresas que aparecen en los dictámenes.
 - Cítalos por su número, así: [dict. 1389/7]."""
 
 
@@ -75,8 +79,13 @@ def ordenar_citas(texto: str, leidos: set[str], dictamenes: dict[str, str] | Non
     return CITA.sub(cambiar, CITA_DICTAMEN.sub(cambiar_dictamen, texto)).strip()
 
 
+def aviso(articulo: dict) -> str:
+    hoy = vigencia(articulo)
+    return f"<vigencia>{hoy}</vigencia>\n" if hoy else ""
+
+
 def armar_mensajes(pregunta: str, articulos: list[dict], dictamenes: list[dict] = []) -> list[dict]:
-    ley = [f'<articulo numero="{a["articulo"]}" capitulo="{a["ubicacion"].split(" > ")[-1]}">\n{a["texto"]}\n</articulo>'
+    ley = [f'<articulo numero="{a["articulo"]}" capitulo="{a["ubicacion"].split(" > ")[-1]}">\n{a["texto"]}\n{aviso(a)}</articulo>'
            for a in articulos]
     criterios = [f'<dictamen numero="{d["numero"]}" fecha="{d["fecha"]}" materias="{d["materias"]}">\n{d["resumen"]}\n</dictamen>'
                  for d in dictamenes]

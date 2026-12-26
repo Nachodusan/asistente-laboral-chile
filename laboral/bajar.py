@@ -20,7 +20,7 @@ SEMILLA = 42
 def limpiar(trozo: str) -> str:
     trozo = re.sub(r"<!--.*?-->|<(script|style).*?</\1>", " ", trozo, flags=re.S)
     trozo = re.sub(r"<(br|/p|/li|/div|/h\d)[^>]*>", "\n", trozo)
-    texto = html.unescape(re.sub(r"<[^>]+>", " ", trozo)).replace("\xa0", " ")
+    texto = html.unescape(re.sub(r"<[^>]+>", " ", trozo)).replace("\xa0", " ").replace("\xad", "")  # \xad: guion invisible
     lineas = (re.sub(r"\s+", " ", linea).strip() for linea in texto.split("\n"))
     return "\n".join(linea for linea in lineas if linea)
 

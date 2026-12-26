@@ -109,3 +109,16 @@ def test_suma_los_articulos_nombrados_pero_no_los_de_otras_leyes():
     todos = {k: {"articulo": k} for k in ("201", "174", "19", "56", "160")}
     fragmento = "en contravención a lo dispuesto en el artículo 174, y a los artículos 19 y 24 de la ley N° 19.620, y al artículo 56 de la ley N° 20.422, según el artículo 160."
     assert [a["articulo"] for a in con_remisiones([todos["201"]], [fragmento], todos)] == ["201", "174", "160"]
+
+
+def test_el_tope_de_horas_depende_de_la_fecha():
+    from datetime import date
+    from laboral.articulos import gradual
+    from laboral.vigencia import vigencia
+    nota = "La modificación introducida por la ley 21561, se implementará de forma gradual, reduciéndose de cuarenta y cinco horas"
+    a = {"articulo": "22", **gradual(nota, "no excederá de cuarenta horas semanales")}
+    assert vigencia(a, date(2026, 12, 26)).startswith("Hoy rigen 42 horas semanales, no 40")
+    assert vigencia(a, date(2026, 4, 25)).startswith("Hoy rigen 44 horas")
+    assert vigencia(a, date(2028, 4, 26)) is None
+    assert vigencia({"articulo": "7", **gradual("Otra nota.", "cuarenta horas")}) is None
+    assert gradual(nota, "un máximo de dos horas por día") == {}

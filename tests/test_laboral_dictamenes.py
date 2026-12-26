@@ -48,3 +48,20 @@ def test_un_dictamen_reemplazado_lleva_al_mas_nuevo():
              {**base, "id": "b", "titulo": "ORD. N°308/29", "fecha": "2026-06-23", "resumen": "Se reconsidera íntegramente el Dictamen N°838/028 de 12.06.2023."},
              {**base, "id": "c", "titulo": "ORD. N°10/1", "fecha": "2026-07-01", "resumen": "Deniega reconsideración de dictamen N°308/29."}]
     assert reemplazos(todos) == {"a": "b"}
+
+
+def test_reemplazo_con_numero_repetido_usa_el_anio():
+    from laboral.criterios import reemplazos
+    viejos = [{"id": "a", "titulo": "ORD. N°100/5", "fecha": "1996-02-01", "materias": "", "resumen": "x"},
+              {"id": "b", "titulo": "ORD. N°100/5", "fecha": "2003-02-01", "materias": "", "resumen": "x"}]
+    nuevo = {"id": "c", "titulo": "ORD. N°900/8", "fecha": "2010-01-01", "materias": ""}
+    assert reemplazos(viejos + [{**nuevo, "resumen": "Reconsidera el dictamen 100/5, de 01.02.1996."}]) == {"a": "c"}
+    assert reemplazos(viejos + [{**nuevo, "resumen": "Reconsidera el dictamen 100/5."}]) == {}
+
+
+def test_guarda_un_lugar_para_un_dictamen_reciente(monkeypatch):
+    from laboral import criterios
+    monkeypatch.setattr(criterios, "es_reciente", lambda i: i >= 10)
+    assert criterios.elegir({1: 0.9, 2: 0.8, 3: 0.7, 10: 0.5, 11: 0.4}, 0.3) == [1, 2, 10]
+    assert criterios.elegir({1: 0.9, 10: 0.8, 3: 0.7, 11: 0.4}, 0.3) == [1, 10, 3]
+    assert criterios.elegir({1: 0.9, 2: 0.8, 3: 0.7, 10: 0.2}, 0.3) == [1, 2, 3]

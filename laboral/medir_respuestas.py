@@ -22,7 +22,7 @@ from laboral.articulos import clave
 from laboral.bajar import DATOS, SEMILLA
 from laboral.criterios import buscar_dictamenes
 from laboral.partes import agrupar_incisos
-from laboral.responder import MODELO, armar_mensajes, con_remisiones, redactar
+from laboral.responder import MODELO, armar_mensajes, aviso, con_remisiones, redactar
 from laboral.separar import SEPARACION
 from laboral.significado import crear_embeddings
 
@@ -42,7 +42,7 @@ Responde solo JSON: {"motivo": "una frase", "nota": "..."}"""
 
 
 def corregir(pregunta: dict, articulos: list[dict], respuesta: str, dictamenes: list[dict] = []) -> dict:
-    ley = "\n\n".join(f"Artículo {a['articulo']}: {a['texto']}" for a in articulos)
+    ley = "\n\n".join(f"Artículo {a['articulo']}: {a['texto']}\n{aviso(a)}" for a in articulos)
     ley += "".join(f"\n\nDictamen {d['numero']} de {d['fecha']}: {d['resumen']}" for d in dictamenes)
     mensajes = [{"role": "system", "content": PROMPT}, {"role": "user", "content":
                 f"<ley>\n{ley}\n</ley>\n\n<pregunta>{pregunta['pregunta']}</pregunta>\n\n"

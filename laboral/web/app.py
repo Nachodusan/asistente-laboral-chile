@@ -25,6 +25,7 @@ from laboral.buscador import buscar
 from laboral.criterios import buscar_dictamenes, vectores
 from laboral.partes import agrupar_incisos
 from laboral.responder import con_remisiones, redactar
+from laboral.vigencia import vigencia
 
 ESTATICO = Path(__file__).parent / "estatico"
 RAIZ = Path(__file__).parents[1]
@@ -66,7 +67,7 @@ class PedidoDeRespuesta(Pregunta):
 
 def ficha(clave_articulo: str) -> dict:
     a = articulos()[clave_articulo]
-    return {"clave": clave_articulo, "articulo": a["articulo"], "ubicacion": a["ubicacion"].split(" > ")}
+    return {"clave": clave_articulo, "articulo": a["articulo"], "ubicacion": a["ubicacion"].split(" > "), "vigencia": vigencia(a)}
 
 
 @app.post("/api/preguntar")

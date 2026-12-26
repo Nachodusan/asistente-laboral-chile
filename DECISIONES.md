@@ -386,3 +386,26 @@ Las mismas 100 preguntas de ajuste, con Qwen4-Max y dictámenes. No quedó anota
 - **Si se bajan, se bajan todos los del período**, no los que citan las preguntas.
 
 **El examen de respuestas pasa de 216 a 130 preguntas**, elegidas al azar con la semilla de siempre. Es lo que alcanza con US$1,85 de saldo. Se fijó sin mirar ninguna.
+
+### 2026-12-26. Los dictámenes de 1995 a 2013 y el tope de horas que rige hoy
+
+**Dictámenes.** Se bajaron los 4.078 que el sitio publica de esos años. Quedan 4.862 en total, sin repetidos ni los de resumen vacío.
+
+Se midió gratis, con las 88 preguntas de ajuste desde 2024 cuya respuesta oficial cita algún dictamen: en cuántas el asistente recibe uno de los citados.
+
+| | Recibe uno citado |
+|---|---|
+| Solo desde 2014 | 16 |
+| Todos, los 3 mejores | 39 |
+| Todos, con un lugar para uno desde 2014 | 41 |
+
+- **Queda la última:** sin ese lugar, en 61 preguntas los viejos sacaban a todos los recientes, y la ley pudo cambiar.
+- **Números repetidos:** el mismo número existe en años distintos. Para saber cuál fue reemplazado se usa el año que nombra el más nuevo; si no lo nombra, no se adivina.
+- **Instrucción nueva:** plazos, horas y montos salen de los artículos, no de los dictámenes, y no se nombra a personas ni empresas.
+
+**Error encontrado: decía que la jornada máxima es de 40 horas.** El Código ya muestra 40, pero la Ley 21.561 la baja de a poco: 42 desde el 26 de abril de 2026 y 40 desde el 26 de abril de 2028. Ley Chile lo explica en notas que el lector descartaba.
+
+- **Arreglo:** ocho artículos llevan ahora el tope que rige según la fecha del día.
+- **Otras notas:** entre las que hablan de vigencia, esta ley es la única con un cambio todavía en curso.
+
+**Qué no se midió:** las respuestas completas con estos cambios. Se leyeron 14 preguntas de ajuste que no estaban en las 100. Los 59 de 100 son de antes.

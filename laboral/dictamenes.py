@@ -1,4 +1,4 @@
-"""Baja los dictámenes de la Dirección del Trabajo publicados desde 2014.
+"""Baja los dictámenes de la Dirección del Trabajo publicados desde 1995.
 
 Se eligen por fecha y tipo, nunca por las preguntas: bajar solo los que citan las preguntas inflaría la medición.
 Uso: uv run python -m laboral.dictamenes lista | bajar | leer
@@ -15,7 +15,7 @@ import httpx
 
 from laboral.bajar import DATOS, SITIO, limpiar
 
-DESDE = 2014
+DESDE = 1995
 NORMATIVA = f"{SITIO}/legislacion/1624"
 CARPETA = DATOS / "dictamenes"
 LISTA = DATOS / "lista_dictamenes.json"
@@ -75,8 +75,11 @@ def pedir(web: httpx.Client, direccion: str) -> str:
 
 
 def listar(web: httpx.Client) -> None:
+    """Los años que ya están en la lista no se vuelven a pedir."""
+    guardados = json.loads(LISTA.read_text()) if LISTA.exists() else []
+    listos = {a for a, n in Counter(d["fecha"][:4] for d in guardados).items() if n > 5}  # alguno suelto cae en otro año
     anios = {a: n for a, (n, _) in leer_periodos(pedir(web, f"{NORMATIVA}/w3-channel.html")).items()
-             if a.isdigit() and int(a) >= DESDE}
+             if a.isdigit() and int(a) >= DESDE and a not in listos}
 
     def un_anio(numero: str) -> tuple[int, list[dict]]:
         meses = [m for m in leer_periodos(pedir(web, f"{NORMATIVA}/w3-propertyvalue-{numero}.html")).values() if m[1]]
@@ -84,9 +87,9 @@ def listar(web: httpx.Client) -> None:
 
     with ThreadPoolExecutor(3) as pool:
         partes = list(pool.map(un_anio, anios.values()))
-    documentos = {d["id"]: d for _, ds in partes for d in ds}
+    documentos = {d["id"]: d for d in guardados} | {d["id"]: d for _, ds in partes for d in ds}
     LISTA.write_text(json.dumps(list(documentos.values()), ensure_ascii=False, indent=1))
-    print(f"El sitio anuncia {sum(c for c, _ in partes)}; leídos {len(documentos)}")
+    print(f"El sitio anuncia {sum(c for c, _ in partes)}; leídos {sum(len(ds) for _, ds in partes)}; en la lista {len(documentos)}")
     print(Counter(d["tipo"] for d in documentos.values()).most_common(10))
 
 
