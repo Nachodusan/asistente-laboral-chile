@@ -13,18 +13,20 @@ from pathlib import Path
 from threading import Lock
 
 import openai
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from asistente.base import conectar
+from asistente.embeddings import cliente_deepinfra
+from laboral import limites
 from laboral.articulos import clave
 from laboral.bajar import DATOS
 from laboral.buscador import buscar
 from laboral.criterios import buscar_dictamenes, vectores
 from laboral.partes import agrupar_incisos
-from laboral.responder import con_remisiones, redactar
+from laboral.responder import MAX_SALIDA, armar_mensajes, con_remisiones, redactar
 from laboral.vigencia import vigencia
 
 ESTATICO = Path(__file__).parent / "estatico"
@@ -37,6 +39,7 @@ turno = Lock()  # los modelos atienden de a una pregunta
 
 @asynccontextmanager
 async def preparar(_: FastAPI):
+    limites.preparar()
     with conectar() as con:
         buscar(con, "¿Cuánto dura la jornada?")
         vectores()  # deja los modelos cargados antes de la primera pregunta
@@ -70,11 +73,19 @@ def ficha(clave_articulo: str) -> dict:
     return {"clave": clave_articulo, "articulo": a["articulo"], "ubicacion": a["ubicacion"].split(" > "), "vigencia": vigencia(a)}
 
 
+def contar(pedido: Request, tipo: str) -> str:
+    try:
+        return limites.contar(pedido.client.host, tipo)
+    except limites.SinCupo:
+        raise HTTPException(429, f"Llegaste al límite de {limites.tope(tipo)} {'búsquedas' if tipo == 'buscar' else 'respuestas'} por día. Mañana puedes seguir.") from None
+
+
 @app.post("/api/preguntar")
-def preguntar(p: Pregunta) -> dict:
+def preguntar(p: Pregunta, pedido: Request) -> dict:
     pregunta = " ".join(p.texto.split())
     if len(pregunta) < 3:
         raise HTTPException(422, "La pregunta está vacía")
+    contar(pedido, "buscar")
     with turno, conectar() as con:
         hallazgos = buscar(con, pregunta)
     return {"pregunta": pregunta, "hay_respuesta": bool(hallazgos) and hallazgos[0].nota >= NOTA_MINIMA,
@@ -82,21 +93,43 @@ def preguntar(p: Pregunta) -> dict:
                            "fragmento": agrupar_incisos(articulos()[h.articulo])[h.parte]} for h in hallazgos]}
 
 
+def redactar_con_tope(pregunta: str, leidos: list[dict]):
+    """Aparta el costo máximo antes de pedir la respuesta y después lo cambia por el real."""
+    from laboral.significado import crear_embeddings
+
+    with turno:
+        criterios = buscar_dictamenes(pregunta, crear_embeddings([pregunta])[0].astype("float32"))
+    maximo = limites.costo_maximo(armar_mensajes(pregunta, leidos, criterios), MAX_SALIDA)
+    dia = limites.apartar(maximo)
+    try:
+        # Sin reintentos: cada uno se cobraría aparte.
+        r = redactar(pregunta, leidos, dictamenes=criterios, cliente=cliente_deepinfra().with_options(timeout=60, max_retries=0))
+    except (openai.APIStatusError, RuntimeError) as error:
+        # Si la rechazaron (sin saldo, sin clave) no se cobra. Si falló a medias, quizás sí: lo apartado queda como gastado.
+        if getattr(error, "status_code", 400) < 500:
+            limites.ajustar(dia, maximo, limites.costo(0, 0))
+        raise
+    limites.ajustar(dia, maximo, limites.costo(r.tokens_entrada, r.tokens_salida))
+    return criterios, r
+
+
 @app.post("/api/redactar")
-def redactar_respuesta(p: PedidoDeRespuesta) -> dict:
+def redactar_respuesta(p: PedidoDeRespuesta, pedido: Request) -> dict:
     """Va aparte de la búsqueda para mostrar los artículos mientras el modelo escribe."""
     try:
         elegidos = [articulos()[e.clave] for e in p.articulos]
         fragmentos = [" ".join(agrupar_incisos(a)[e.parte]) for a, e in zip(elegidos, p.articulos)]
     except (KeyError, IndexError):
         raise HTTPException(404, "No existe ese artículo") from None
-    from laboral.significado import crear_embeddings
-
-    with turno:
-        criterios = buscar_dictamenes(p.texto, crear_embeddings([p.texto])[0].astype("float32"))
+    persona = contar(pedido, "redactar")
     try:
-        r = redactar(p.texto, con_remisiones(elegidos, fragmentos, articulos()), dictamenes=criterios)
+        criterios, r = redactar_con_tope(p.texto, con_remisiones(elegidos, fragmentos, articulos()))
+    except limites.SinPresupuesto:
+        limites.devolver(persona, "redactar")
+        registro.warning("se llegó al tope de gasto del día")
+        raise HTTPException(429, "Por hoy se acabaron las respuestas escritas para todos. Vuelven mañana. La búsqueda sigue funcionando.") from None
     except (openai.OpenAIError, RuntimeError) as error:
+        limites.devolver(persona, "redactar")
         registro.warning("DeepInfra no disponible: %s", type(error).__name__)
         raise HTTPException(503, "Ahora no se pueden redactar respuestas") from None
     registro.info("respuesta: %.1f s, %d + %d tokens", r.segundos, r.tokens_entrada, r.tokens_salida)

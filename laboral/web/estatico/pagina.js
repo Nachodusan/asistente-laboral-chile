@@ -21,6 +21,8 @@ const oracion = (t) => t.charAt(0) + t.slice(1).toLocaleLowerCase("es-CL");
 const parrafo = (texto, marcado) => crear("p", {}, marcado ? crear("mark", { textContent: texto }) : texto);
 
 // ---- Preguntar ----
+class Limite extends Error {}
+
 function tarjeta(a) {
   return crear("article", { className: "articulo" },
     crear("h3", { className: "numero" }, "Artículo ", crear("strong", { textContent: a.articulo })),
@@ -54,13 +56,15 @@ async function redactar(r, caja) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto: r.pregunta, articulos: r.articulos.map(({ clave, parte }) => ({ clave, parte })) }),
     });
+    if (pedido.status === 429) throw new Limite((await pedido.json()).detail);
     if (!pedido.ok) throw new Error(pedido.status);
     const { respuesta, nombres, dictamenes } = await pedido.json();
     nodos = respuesta
       ? [conCitas(respuesta, nombres, dictamenes), crear("p", { className: "nota", textContent: "Respuesta escrita por una inteligencia artificial. Revisa las fuentes antes de decidir algo." })]
       : [crear("p", { textContent: "Estos artículos no alcanzan para responder tu pregunta. Puede estar en otra ley, o faltar algún detalle en la pregunta." })];
-  } catch {
-    nodos = [crear("p", { className: "nota", textContent: "Ahora no podemos escribir la respuesta. Abajo están los artículos que encontramos." })];
+  } catch (error) {
+    const motivo = error instanceof Limite ? error.message : "Ahora no podemos escribir la respuesta.";
+    nodos = [crear("p", { className: "nota", textContent: `${motivo} Abajo están los artículos que encontramos.` })];
   }
   if (mia === ultima) caja.replaceChildren(...nodos);
 }
@@ -93,10 +97,11 @@ async function preguntar(evento) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto: $("#texto").value }),
     });
+    if (r.status === 429) throw new Limite((await r.json()).detail);
     if (!r.ok) throw new Error(r.status);
     mostrar(await r.json());
-  } catch {
-    $("#respuesta").replaceChildren(crear("p", { textContent: "No se pudo buscar. Revisa que el servidor y la base estén prendidos y vuelve a preguntar." }));
+  } catch (error) {
+    $("#respuesta").replaceChildren(crear("p", { textContent: error instanceof Limite ? error.message : "No se pudo buscar. Revisa que el servidor y la base estén prendidos y vuelve a preguntar." }));
   } finally {
     $("#respuesta").hidden = false;
     boton.disabled = false;

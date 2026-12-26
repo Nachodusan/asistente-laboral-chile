@@ -439,3 +439,14 @@ Se corrió una sola vez, con el asistente guardado en `19b95c0` y preguntas apar
 **Búsqueda: 395 preguntas.** El artículo citado salió primero en 236 (60%) y entre los cinco primeros en 320 (81%). En el ajuste fueron 230 y 310 de 394 (58% y 79%): no hay señal de sobreajuste.
 
 **Desde ahora estas preguntas ya se vieron.** Si el asistente cambia, este número sigue siendo el de la versión `19b95c0`, y para medir de nuevo hacen falta preguntas que no se hayan usado. De las 216 quedan 106 sin mirar en respuestas.
+
+### 2026-12-26. Límites de uso y de gasto
+
+- **Por persona:** 10 respuestas escritas y 30 búsquedas por día. Buscar no gasta saldo.
+- **Entre todos:** US$0,50 por día, unas 60 respuestas. Al llegar, la búsqueda sigue y las respuestas vuelven al día siguiente, hora de Chile.
+- **Los números los eligió Claude** como punto de partida. Se cambian en `.env`: `RESPUESTAS_POR_PERSONA` y `GASTO_DIARIO_USD`.
+- **El gasto se aparta antes:** se descuenta lo máximo que podría costar la respuesta y después se corrige con lo real. Así, muchos pedidos a la vez no pasan el tope.
+- **Si falla el modelo,** la persona no pierde la consulta. Si se cortó la conexión, lo apartado queda como gastado, porque quizás se cobró.
+- **Privacidad:** no se guarda la dirección de internet, solo un código que cambia cada día.
+- **Límite conocido:** quien cambia de red cuenta como otra persona, y quienes comparten una red cuentan como una sola. El tope de gasto es el que protege el saldo.
+- **Al publicar:** detrás de un proxy, uvicorn necesita `--proxy-headers --forwarded-allow-ips` con la dirección de ese proxy. Sin eso, todos contarían como una sola persona.

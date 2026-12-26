@@ -13,6 +13,7 @@ from laboral.vigencia import vigencia
 
 MODELO = "Qwen/Qwen4-Max"
 NO_ESTA = "NO_ESTA"
+MAX_SALIDA = 3000
 CITA = re.compile(r"\s*[\[【(]\s*(?:art(?:[íi]culos?|s?\.)?\s*)([^\]】)]+)[\]】)]", re.I)
 
 CITA_DICTAMEN = re.compile(r"\s*[\[【(]\s*(?:dict(?:[áa]men(?:es)?|s?\.)?|ord\.?)\s*(?:n[°º.]*\s*)?([\d./,;y\s]+)[\]】)]", re.I)
@@ -94,10 +95,10 @@ def armar_mensajes(pregunta: str, articulos: list[dict], dictamenes: list[dict] 
 
 
 def redactar(pregunta: str, articulos: list[dict], modelo: str = MODELO, esfuerzo: str = "low",
-             dictamenes: list[dict] = []) -> Respuesta:
+             dictamenes: list[dict] = [], cliente=None) -> Respuesta:
     inicio = time.perf_counter()
-    r = cliente_deepinfra().chat.completions.create(
-        model=modelo, messages=armar_mensajes(pregunta, articulos, dictamenes), temperature=0, max_tokens=3000,
+    r = (cliente or cliente_deepinfra()).chat.completions.create(
+        model=modelo, messages=armar_mensajes(pregunta, articulos, dictamenes), temperature=0, max_tokens=MAX_SALIDA,
         reasoning_effort=esfuerzo)
     crudo = re.sub(r"[\u202f\u00a0]", " ", r.choices[0].message.content or "").replace("\u2011", "-").replace("**", "")
     texto = ordenar_citas(crudo, {clave(a["articulo"]) for a in articulos}, {d["numero"]: d["id"] for d in dictamenes})
