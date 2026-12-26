@@ -2,7 +2,7 @@
 
 Le preguntas con tus palabras y responde con el Código del Trabajo y los dictámenes de la Dirección del Trabajo, citando de dónde sacó cada cosa.
 
-**En el examen final respondió bien 76 de 110 preguntas reales (69%).** Son preguntas que publica la Dirección del Trabajo, apartadas desde el principio y no usadas para ajustar nada. El examen se corrió una sola vez.
+**En el examen final respondió bien 76 de 110 preguntas reales (69%).** Son preguntas que publica la Dirección del Trabajo, apartadas y no usadas para ajustar nada. El examen se corrió una sola vez.
 
 <img src="docs/respuesta.jpg" alt="Respuesta sobre el máximo de horas semanales, con los artículos citados" width="380">
 

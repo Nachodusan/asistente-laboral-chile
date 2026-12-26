@@ -414,7 +414,7 @@ Se midió gratis, con las 88 preguntas de ajuste desde 2024 cuya respuesta ofici
 
 ### 2026-12-26. Examen final
 
-Se corrió una sola vez, con el asistente guardado en `3f9f3d3` y preguntas apartadas desde el principio. No quedó anotada una predicción.
+Se corrió una sola vez, con el asistente guardado en `3f9f3d3` y preguntas apartadas el 24 de diciembre, que no se usaron para ajustar nada. No quedó anotada una predicción.
 
 **Respuestas: 110 preguntas al azar de las 216 revisadas desde 2024.**
 
