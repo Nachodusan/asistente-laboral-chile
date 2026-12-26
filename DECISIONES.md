@@ -360,3 +360,29 @@ Las mismas 100 preguntas de ajuste, con Qwen4-Max y dictámenes. No quedó anota
 - **El costo es más errores: de 3 a 9.** Los leí, y esta división es a criterio mío. En 5 afirma algo que la Dirección del Trabajo contradice (72386, 62056, 61198, 61093, 72238); las dos primeras ya fallaban antes. En 3 dice "no encontré una regla" y la regla existe (60446, 60122, 118673). En 1 discute el nombre del descanso y describe bien lo demás (60113).
 - **Puede estar inflado:** las instrucciones salieron de leer las fallas de estas mismas preguntas. No conviene seguir ajustando contra ellas; el número que vale es el del examen.
 - **Costo:** US$7,59 cada 1.000 respuestas, contra 6,73. Son más largas: 115 palabras de mediana contra 94.
+
+### 2026-12-26. Qué falta antes del examen final
+
+**Reescribir la pregunta en palabras de la ley: no queda.** gpt-oss-120b redactaba la regla legal y eso se sumaba a la búsqueda. Las mismas 394 preguntas de ajuste:
+
+| | Primero | Entre los 5 primeros | Entre los 20 primeros |
+|---|---|---|---|
+| Actual, sin reranker | 183 | 294 | 341 |
+| Con la pregunta reescrita, sin reranker | 215 | 303 | 350 |
+| Actual, con reranker | 230 | 310 | 341 |
+| Mejor variante reescrita, con reranker | 231 | 313 | 350 |
+
+- **Por qué no:** con reranker entran 9 preguntas y salen 6, y se probaron siete variantes. No se distingue del azar, y suma unos 3 segundos por pregunta.
+
+**Los dictámenes anteriores a 2014 pesan más de lo que creíamos.** De las 205 preguntas de ajuste revisadas desde 2024, 49 tienen una respuesta oficial que cita algún dictamen que no tenemos.
+
+| La respuesta oficial | Preguntas medidas | Correctas |
+|---|---|---|
+| Cita dictámenes y los tenemos | 23 | 18 |
+| No cita dictámenes | 58 | 34 |
+| Cita alguno que no tenemos | 19 | 7 |
+
+- **Es un indicio, no una prueba:** son grupos chicos y sus preguntas pueden ser más difíciles por otros motivos.
+- **Si se bajan, se bajan todos los del período**, no los que citan las preguntas.
+
+**El examen de respuestas pasa de 216 a 130 preguntas**, elegidas al azar con la semilla de siempre. Es lo que alcanza con US$1,85 de saldo. Se fijó sin mirar ninguna.

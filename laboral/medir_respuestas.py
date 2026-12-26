@@ -2,7 +2,7 @@
 
 Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
 Solo preguntas revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
-Con --examen usa todas las apartadas, una sola vez. Sin eso, una muestra de las de ajuste.
+Con --examen usa una muestra al azar de las apartadas, una sola vez. Sin eso, una muestra de las de ajuste.
 Usa los artículos que ya encontró laboral.medir_busqueda.
 Guarda cada respuesta apenas llega: si se corta (por ejemplo, sin saldo), al repetir el comando sigue donde quedó.
 Uso: uv run --group local python -m laboral.medir_respuestas [cantidad] [modelo ...] [--sin-dictamenes] [--examen]
@@ -28,6 +28,7 @@ from laboral.significado import crear_embeddings
 
 CORRECTOR = "zai-org/GLM-5.3"
 A_MEDIAS = DATOS / "respuestas_a_medias"
+PREGUNTAS_EXAMEN = 130  # las que alcanzan con el saldo; fijado antes de ver ninguna
 NOTAS = ("correcta", "incompleta", "error", "no_responde")
 PROMPT = """Corriges respuestas sobre el Código del Trabajo de Chile. Recibes la pregunta, la respuesta oficial de la Dirección del Trabajo, los artículos (y a veces dictámenes) que leyó el asistente y la respuesta del asistente.
 
@@ -80,7 +81,7 @@ def main() -> None:
     grupo = set(json.loads(SEPARACION.read_text())["examen" if examen else "ajuste"])
     todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
     preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in grupo and p["fecha"] >= "2024"]
-    preguntas = random.Random(SEMILLA).sample(sorted(preguntas, key=lambda p: p["numero"]), len(preguntas) if examen else min(cantidad, len(preguntas)))
+    preguntas = random.Random(SEMILLA).sample(sorted(preguntas, key=lambda p: p["numero"]), min(PREGUNTAS_EXAMEN if examen else cantidad, len(preguntas)))
     primeros = {c["numero"]: c["primeros"] for c in json.loads((DATOS / f"medicion_partes{'_examen' if examen else ''}.json").read_text())["juntas + reranker"]}
 
     # La parte de cada artículo más parecida a la pregunta, que es la que se usa para sumar los artículos que nombra.
