@@ -450,3 +450,32 @@ Se corrió una sola vez, con el asistente guardado en `19b95c0` y preguntas apar
 - **Privacidad:** no se guarda la dirección de internet, solo un código que cambia cada día.
 - **Límite conocido:** quien cambia de red cuenta como otra persona, y quienes comparten una red cuentan como una sola. El tope de gasto es el que protege el saldo.
 - **Al publicar:** detrás de un proxy, uvicorn necesita `--proxy-headers --forwarded-allow-ips` con la dirección de ese proxy. Sin eso, todos contarían como una sola persona.
+
+### 2026-12-26. Empaquetar y medir qué servidor hace falta
+
+- **Aviso de privacidad:** la página dice que la pregunta se envía a DeepInfra, que no se guarda y que no se escriban datos personales. El servidor corre sin registro de visitas.
+- **Paquete:** 2,1 GB, con torch para procesador. Los modelos (4,3 GB) y los textos se conectan al arrancar; no van adentro. Tampoco claves ni el estado de Terraform.
+- **Para correrlo:** `docker compose --profile laboral up -d --build`, en el puerto 8012.
+
+Medido en la Mac (M4), en un contenedor con 4 núcleos y sin placa de video. Un servidor de AWS puede ser más lento.
+
+| Paso | De a 32 textos | De a 4 |
+|---|---|---|
+| Buscar artículos | 25 s | 12 s |
+| Buscar dictámenes | 11 s | 7,5 s |
+
+- **Queda de a 4 en procesador:** devolvió los mismos artículos en las tres preguntas probadas. En la Mac sigue de a 32.
+- **Memoria:** hasta 4,2 GB contando los modelos en caché de disco. El servidor necesita 8 GB.
+- **No sirvieron:** comprimir el modelo a 8 bits tarda lo mismo, y a 16 bits tarda siete veces más.
+- **Total por pregunta:** unos 26 segundos con la redacción, y de a una persona por vez. Es demasiado para una página pública.
+
+Precios de AWS en Ohio, por hora de uso, encendido todo el mes, sin disco ni impuestos:
+
+| Servidor | Memoria | Por mes |
+|---|---|---|
+| t4g.small, 2 núcleos | 2 GB | US$12 |
+| t4g.medium, 2 núcleos | 4 GB | US$25 |
+| c8g.xlarge, 4 núcleos | 8 GB | US$116 |
+| g4dn.xlarge, con placa de video | 16 GB | US$384 |
+
+**Sin decidir:** mandar el ordenado a DeepInfra permitiría un servidor chico, pero no ofrece el mismo modelo. Habría que medir otro (Qwen3-Reranker) y el resultado del examen dejaría de valer para esa versión.

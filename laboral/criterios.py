@@ -120,12 +120,12 @@ def elegir(notas: dict[int, float], minima: float) -> list[int]:
 
 def buscar_dictamenes(pregunta: str, vector, minima: float = NOTA_MINIMA) -> list[dict]:
     """Hasta tres dictámenes, con uno reciente si alguno viene al caso. Ninguno si no vienen al caso."""
-    from laboral.significado import modelo_reranker
+    from laboral.significado import LOTE_RERANKER, modelo_reranker
 
     orden = [indice()[i] for i in np.argsort(-(vectores() @ vector))]
     recientes = [par for par in orden[PARA_RERANKER:] if es_reciente(par[0])]
     cercanos = orden[:PARA_RERANKER] + recientes[:RECIENTES_PARA_RERANKER]
-    notas = modelo_reranker().predict([(pregunta, t) for _, t in cercanos], batch_size=32)
+    notas = modelo_reranker().predict([(pregunta, t) for _, t in cercanos], batch_size=LOTE_RERANKER)
     mejores: dict[int, float] = {}
     for (i, _), nota in zip(cercanos, notas):
         i = lugar_del_vigente().get(i, i)

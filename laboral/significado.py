@@ -9,6 +9,8 @@ import torch
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
 EQUIPO = "mps" if torch.backends.mps.is_available() else "cpu"
+# Los textos de un lote se rellenan hasta el más largo: sin placa de video, un lote grande gasta el tiempo en relleno.
+LOTE_RERANKER = 32 if EQUIPO == "mps" else 4
 
 
 @cache

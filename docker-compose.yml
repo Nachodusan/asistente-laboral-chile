@@ -16,5 +16,24 @@ services:
       interval: 2s
       retries: 30
 
+  # La página de ley laboral, como correría en el servidor: docker compose --profile laboral up -d --build
+  laboral:
+    build: .
+    profiles: ["laboral"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://rutasur:local@base:5432/rutasur
+      OMP_NUM_THREADS: ${LABORAL_CPUS:-4}  # sin esto usa un hilo por núcleo de la máquina, no de los permitidos
+    ports:
+      - "127.0.0.1:8012:8000"
+    volumes:  # los modelos y los textos no van en la imagen
+      - ${HF_HOME:-~/.cache/huggingface}:/modelos:ro
+      - ./laboral/datos:/app/laboral/datos:ro
+    depends_on:
+      base:
+        condition: service_healthy
+    cpus: ${LABORAL_CPUS:-4}
+    mem_limit: ${LABORAL_MEMORIA:-6g}
+
 volumes:
   datos_base:

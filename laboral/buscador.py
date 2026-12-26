@@ -54,11 +54,11 @@ def candidatos(con, pregunta: str, vector) -> list[str]:
 
 
 def buscar(con, pregunta: str, cantidad: int = 5) -> list[Hallazgo]:
-    from laboral.significado import crear_embeddings, modelo_reranker  # los modelos solo se cargan si se busca
+    from laboral.significado import LOTE_RERANKER, crear_embeddings, modelo_reranker  # los modelos solo se cargan si se busca
 
     vector = crear_embeddings([pregunta])[0].astype("float32")
     filas = con.execute(MEJORES_PARTES, (Vector(vector), candidatos(con, pregunta, vector), PEDAZOS_POR_ARTICULO)).fetchall()
-    notas = modelo_reranker().predict([(pregunta, texto) for _, _, texto in filas], batch_size=32)
+    notas = modelo_reranker().predict([(pregunta, texto) for _, _, texto in filas], batch_size=LOTE_RERANKER)
     mejores: dict[str, Hallazgo] = {}
     for (articulo, parte, _), nota in zip(filas, notas):
         if articulo not in mejores or nota > mejores[articulo].nota:

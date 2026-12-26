@@ -26,4 +26,14 @@ dev = [
 ]
 local = [
     "sentence-transformers>=6.3.0",
+    "torch>=2.16.0",
 ]
+
+# En Linux, la versión para procesador: la de placa de video pesa varios gigas más y el servidor no tiene.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

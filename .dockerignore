@@ -1,0 +1,8 @@
+# Se ignora todo y se deja entrar solo lo necesario: así no se cuela una clave ni el estado de Terraform.
+*
+!pyproject.toml
+!uv.lock
+!asistente
+!laboral
+laboral/datos
+**/__pycache__
