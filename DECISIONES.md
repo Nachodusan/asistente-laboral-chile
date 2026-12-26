@@ -408,6 +408,6 @@ Se midió gratis, con las 88 preguntas de ajuste desde 2024 cuya respuesta ofici
 - **Arreglo:** ocho artículos llevan ahora el tope que rige según la fecha del día.
 - **Otras notas:** entre las que hablan de vigencia, esta ley es la única con un cambio todavía en curso.
 
-**Qué no se midió:** las respuestas completas con estos cambios. Se leyeron 14 preguntas de ajuste que no estaban en las 100. Los 59 de 100 son de antes.
+**Qué no se midió:** las respuestas completas con estos cambios. Se leyeron 14 preguntas de ajuste, 13 de ellas fuera de las 100. Los 59 de 100 son de antes.
 
 **El examen de respuestas baja de 130 a 110 preguntas.** Con más dictámenes cada una cuesta unos US$0,014 y quedan cerca de US$1,68. Sigue sin mirarse ninguna.
