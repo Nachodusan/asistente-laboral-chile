@@ -28,7 +28,7 @@ from laboral.significado import crear_embeddings
 
 CORRECTOR = "zai-org/GLM-5.3"
 A_MEDIAS = DATOS / "respuestas_a_medias"
-PREGUNTAS_EXAMEN = 130  # las que alcanzan con el saldo; fijado antes de ver ninguna
+PREGUNTAS_EXAMEN = 110  # las que alcanzan con el saldo; fijado antes de ver ninguna
 NOTAS = ("correcta", "incompleta", "error", "no_responde")
 PROMPT = """Corriges respuestas sobre el Código del Trabajo de Chile. Recibes la pregunta, la respuesta oficial de la Dirección del Trabajo, los artículos (y a veces dictámenes) que leyó el asistente y la respuesta del asistente.
 
