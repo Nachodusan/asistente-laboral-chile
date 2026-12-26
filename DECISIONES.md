@@ -177,7 +177,7 @@ Mismas 42 preguntas y 706 artículos. Yo esperaba 8 de cada 10 entre los primero
 
 - **Datos:** 1.690 preguntas bajadas, 796 citan el Código y en 789 todos los artículos existen hoy.
 - **Artículos que ya no están:** 7 respuestas oficiales citan alguno que no aparece en el Código (314 bis, 374 bis, 18 ter, 2523 y 2524). Los dos últimos parecen ser del Código Civil.
-- **Separación:** mitad al examen, al azar. La regla quedó en git antes de terminar la descarga (87dc275). El examen se corre una sola vez.
+- **Separación:** mitad al examen, al azar. La regla quedó en git antes de terminar la descarga (36b2493). El examen se corre una sola vez.
 
 ### 2026-12-24. La búsqueda con 394 preguntas de ajuste
 
@@ -414,7 +414,7 @@ Se midió gratis, con las 88 preguntas de ajuste desde 2024 cuya respuesta ofici
 
 ### 2026-12-26. Examen final
 
-Se corrió una sola vez, con el asistente guardado en `19b95c0` y preguntas apartadas desde el principio. No quedó anotada una predicción.
+Se corrió una sola vez, con el asistente guardado en `3f9f3d3` y preguntas apartadas desde el principio. No quedó anotada una predicción.
 
 **Respuestas: 110 preguntas al azar de las 216 revisadas desde 2024.**
 
@@ -438,7 +438,7 @@ Se corrió una sola vez, con el asistente guardado en `19b95c0` y preguntas apar
 
 **Búsqueda: 395 preguntas.** El artículo citado salió primero en 236 (60%) y entre los cinco primeros en 320 (81%). En el ajuste fueron 230 y 310 de 394 (58% y 79%): no hay señal de sobreajuste.
 
-**Desde ahora estas preguntas ya se vieron.** Si el asistente cambia, este número sigue siendo el de la versión `19b95c0`, y para medir de nuevo hacen falta preguntas que no se hayan usado. De las 216 quedan 106 sin mirar en respuestas.
+**Desde ahora estas preguntas ya se vieron.** Si el asistente cambia, este número sigue siendo el de la versión `3f9f3d3`, y para medir de nuevo hacen falta preguntas que no se hayan usado. De las 216 quedan 106 sin mirar en respuestas.
 
 ### 2026-12-26. Límites de uso y de gasto
 
