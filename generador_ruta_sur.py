@@ -16,7 +16,7 @@ QUÉ CREA (en ./datos_ruta_sur):
     facturas_verdad.jsonl     -> qué debía extraer y decidir el agente
     ventas/ventas_AAAA-MM.csv -> volumen para reportes y pruebas de carga
 
-DECISIONES (para explicar en la entrevista):
+DECISIONES:
   1. Semilla fija: misma semilla = mismos datos. Sin eso no podés comparar dos
      versiones de tu sistema, porque cambiarían las preguntas.
   2. Las respuestas correctas salen del generador, no de otra IA: el mismo dato

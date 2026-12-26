@@ -1,0 +1,25 @@
+name: Pruebas
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      base:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_USER: rutasur
+          POSTGRES_PASSWORD: local
+          POSTGRES_DB: rutasur
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rutasur" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://rutasur:local@127.0.0.1:5433/rutasur
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --frozen pytest
