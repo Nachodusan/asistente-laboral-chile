@@ -568,4 +568,21 @@ Se sumaron 32 artículos de la Ley 19.728, ahora sí en su versión vigente (del
 | Preguntas de ajuste a las que se les suma algo | 22 de 394 |
 
 - **Sesgo:** el filtro y el máximo de tres se eligieron mirando estas mismas preguntas. Hace falta un examen nuevo para saber cuánto mejoran las respuestas.
-- **Lo que no encuentra:** qué pasa con el seguro al jubilarse. La ley dice "pensionarse".
+- **Lo que no encontraba:** qué pasa con el seguro al jubilarse. Se corrigió después: ver la entrada siguiente.
+
+### 2026-12-27. Jubilarse y pensionarse
+
+El asistente no encontraba el artículo 19 de la Ley 19.728, que deja retirar todo el seguro de cesantía al pensionarse, si la persona escribía "me jubilo".
+
+- **Las palabras de la ley.** Antes de buscar en las otras normas, "jubilarse" pasa a "pensionarse" y "AFC" a "seguro de cesantía". El modelo que redacta sigue leyendo la pregunta original. La búsqueda en el Código no cambia.
+- **Nota mínima 0,15 en vez de 0,3**, solo si preguntan por la cesantía.
+
+| Encuentra el artículo que responde | Nota 0,3 | Nota 0,15 |
+|---|---|---|
+| 9 preguntas sobre jubilarse, usadas para corregir | 6 | 8 |
+| 4 preguntas nuevas sobre jubilarse | 4 | 4 |
+| 8 preguntas nuevas sobre otros temas del seguro | 4 | 4 |
+
+- **Las 394 preguntas de ajuste no usan "jubilar" ni "AFC"**, así que no miden este cambio. Las de la tabla las escribió Claude.
+- **Mirar 20 fragmentos en vez de 10** arreglaba dos preguntas y rompía otras dos. No se cambió.
+- **Lo que sigue sin encontrar:** jubilarse por invalidez, si se puede embargar el seguro, si paga impuestos, si se pierde por un despido con causa, y "me quedé sin trabajo, ¿me pagan algo?".

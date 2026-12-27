@@ -24,6 +24,7 @@ PARA_RERANKER = 10
 # La ley del seguro nombra las causales de despido y se colaba en preguntas que no son sobre el seguro.
 CESANTIA = re.compile(r"cesant[íi]a|cesante|desempleo|\bAFC\b|sin (?:trabajo|empleo|pega)\b", re.I)
 NOTA_MINIMA = 0.3  # la misma que los dictámenes
+NOTA_CESANTIA = 0.15  # si preguntan por el seguro ya se sabe que el tema es ese
 MAXIMO = 3
 
 # Se dejan afuera los artículos que solo cambian otra ley (ya están, al día, en el Código o en el DFL 44), los derogados,
@@ -41,6 +42,9 @@ NORMAS = {
         "articulos": ["1", "2", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20",
                       "23", "24", "25", "27", "28", "29", "47", "48", "49", "50", "51", "52", "54"]},
 }
+# Cómo habla la gente y cómo lo dice la ley: el modelo no une "jubilarse" con "pensionarse".
+PALABRAS = [(r"\bjubilaci[óo]n\b", "pensión"), (r"\bjubilad([oa]s?)\b", r"pensionad\1"), (r"\bjubil", "pension"),
+            (r"\b(?:de la|del) AFC\b", "del seguro de cesantía"), (r"\b(?:la )?AFC\b", "el seguro de cesantía")]
 # En el PDF son imágenes y al leerlo queda solo un punto. Se copiaron a mano, sin los topes en pesos porque se reajustan cada año.
 TOPES = "La ley fija además un monto máximo y uno mínimo en pesos para cada mes, que se reajustan el 1º de marzo de cada año."
 TABLAS = {
@@ -111,13 +115,19 @@ def vectores() -> np.ndarray:
     return guardado["vectores"]
 
 
-def elegir_mejores(hallazgos: list[Hallazgo]) -> list[Hallazgo]:
+def elegir_mejores(hallazgos: list[Hallazgo], minima: float = NOTA_MINIMA) -> list[Hallazgo]:
     """La mejor parte de cada artículo, si viene al caso."""
     mejores: dict[str, Hallazgo] = {}
     for h in sorted(hallazgos, key=lambda h: h.nota, reverse=True):
-        if h.nota >= NOTA_MINIMA:
+        if h.nota >= minima:
             mejores.setdefault(h.articulo, h)
     return list(mejores.values())[:MAXIMO]
+
+
+def como_la_ley(pregunta: str) -> str:
+    for dicho, legal in PALABRAS:
+        pregunta = re.sub(dicho, legal, pregunta, flags=re.I)
+    return pregunta
 
 
 def viene_al_caso(clave_articulo: str, pregunta: str) -> bool:
@@ -126,12 +136,15 @@ def viene_al_caso(clave_articulo: str, pregunta: str) -> bool:
 
 def buscar_otras(pregunta: str, vector) -> list[Hallazgo]:
     """Hasta tres artículos de otras normas. Ninguno si no vienen al caso, que es lo más común."""
-    from laboral.significado import LOTE_RERANKER, modelo_reranker
+    from laboral.significado import LOTE_RERANKER, crear_embeddings, modelo_reranker
 
+    if (legal := como_la_ley(pregunta)) != pregunta:
+        pregunta, vector = legal, crear_embeddings([legal])[0].astype("float32")
     sirven = [i for i in np.argsort(-(vectores() @ vector)) if viene_al_caso(indice()[i][0], pregunta)]
     cercanos = [indice()[i] for i in sirven[:PARA_RERANKER]]
     notas = modelo_reranker().predict([(pregunta, t) for _, _, t in cercanos], batch_size=LOTE_RERANKER)
-    return elegir_mejores([Hallazgo(c, i, float(n)) for (c, i, _), n in zip(cercanos, notas)])
+    return elegir_mejores([Hallazgo(c, i, float(n)) for (c, i, _), n in zip(cercanos, notas)],
+                          NOTA_CESANTIA if CESANTIA.search(pregunta) else NOTA_MINIMA)
 
 
 def sumar(leidos: list[dict], hallazgos: list[Hallazgo], codigo: dict[str, dict]) -> list[dict]:

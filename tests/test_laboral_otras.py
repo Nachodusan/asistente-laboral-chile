@@ -3,7 +3,7 @@ import pytest
 from laboral.articulos import clave
 from laboral.buscador import Hallazgo
 from laboral import otras
-from laboral.otras import con_tablas, elegir_mejores, revisar_version
+from laboral.otras import como_la_ley, con_tablas, elegir_mejores, revisar_version
 from laboral.responder import armar_mensajes, con_remisiones, ordenar_citas
 
 DFL = [{"articulo": f"{n} del DFL 44", "norma": "del DFL 44", "ubicacion": "SUBSIDIO", "texto": "Texto."} for n in ("4", "8", "8 bis")]
@@ -35,6 +35,7 @@ def test_solo_suma_lo_que_viene_al_caso():
     notas = [Hallazgo("a", 0, 0.5), Hallazgo("a", 1, 0.9), Hallazgo("b", 0, 0.6), Hallazgo("c", 0, 0.4), Hallazgo("d", 0, 0.35), Hallazgo("e", 0, 0.1)]
     assert elegir_mejores(notas) == [Hallazgo("a", 1, 0.9), Hallazgo("b", 0, 0.6), Hallazgo("c", 0, 0.4)]
     assert elegir_mejores(notas[-1:]) == []
+    assert elegir_mejores([Hallazgo("e", 0, 0.2)], otras.NOTA_CESANTIA) == [Hallazgo("e", 0, 0.2)]
 
 
 def test_el_modelo_sabe_que_es_otra_norma():
@@ -60,3 +61,10 @@ def test_las_tablas_van_en_su_lugar_o_no_carga():
     assert con_tablas("Según la tabla:\n.\nEl último mes.", ["Primer mes, 70%."]) == "Según la tabla:\nPrimer mes, 70%.\nEl último mes."
     with pytest.raises(SystemExit):
         con_tablas("Ya no hay tabla.", ["Primer mes, 70%."])
+
+
+def test_pregunta_con_las_palabras_de_la_ley():
+    assert como_la_ley("Me jubilo, ¿qué pasa con mi seguro?") == "Me pensiono, ¿qué pasa con mi seguro?"
+    assert como_la_ley("¿Los jubilados cobran tras su jubilación?") == "¿Los pensionados cobran tras su pensión?"
+    assert como_la_ley("¿Puedo sacar la plata de la AFC?") == "¿Puedo sacar la plata del seguro de cesantía?"
+    assert como_la_ley("¿Cuánto dura la jornada?") == "¿Cuánto dura la jornada?"
