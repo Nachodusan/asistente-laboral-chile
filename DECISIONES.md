@@ -479,3 +479,22 @@ Precios de AWS en Ohio, por hora de uso, encendido todo el mes, sin disco ni imp
 | g4dn.xlarge, con placa de video | 16 GB | US$384 |
 
 **Sin decidir:** mandar el ordenado a DeepInfra permitiría un servidor chico, pero no ofrece el mismo modelo. Habría que medir otro (Qwen3-Reranker) y el resultado del examen dejaría de valer para esa versión.
+
+### 2026-12-27. Leer el texto completo cuando el resumen no dice nada
+
+Se buscó por qué, de 88 preguntas de ajuste cuya respuesta oficial cita un dictamen, el asistente recibía uno de los citados solo en 41.
+
+- **No era el buscador.** Se probó buscar también por palabras, revisar más candidatos, bajar la nota mínima y mezclar notas: con tres dictámenes, entre 41 y 42.
+- **Era el resumen.** Los dictámenes que explican una ley nueva dicen solo "Fija sentido y alcance de la Ley 21.645". Uno de ellos, el 67/1, es la fuente oficial de unas diez preguntas.
+- **Qué cambia:** si el resumen solo anuncia el tema, se busca también en el texto completo y se leen hasta tres fragmentos. La regla mira cómo empieza el resumen, no las preguntas, aunque se me ocurrió leyendo estas mismas fallas.
+- **Sin nombres de quien consulta:** se quitan el encabezado y la firma.
+
+| | Recibe uno citado, de 88 |
+|---|---|
+| Solo resúmenes | 41 |
+| Textos completos de todos los años | 55 |
+| Textos completos desde 2014 | 55 |
+
+- **Queda desde 2014.** Los textos viejos copian artículos que ya cambiaron: por la muerte de un hijo decían 7 días de permiso, y hoy son 10. El riesgo baja pero no desaparece: uno de 2016 también dice 7.
+- **Más lectura:** unas 4.000 letras de dictámenes por pregunta, contra 2.900. Sube algo el costo.
+- **Qué no se midió:** si las respuestas mejoran. Recibir el dictamen no asegura responder bien. El 69% del examen es de la versión anterior.

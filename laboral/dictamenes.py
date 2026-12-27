@@ -1,7 +1,7 @@
-"""Baja los dictámenes de la Dirección del Trabajo publicados desde 1995.
+"""Baja los dictámenes de la Dirección del Trabajo desde 1995, y sus ordinarios desde 2014.
 
 Se eligen por fecha y tipo, nunca por las preguntas: bajar solo los que citan las preguntas inflaría la medición.
-Uso: uv run python -m laboral.dictamenes lista | bajar | leer
+Uso: uv run python -m laboral.dictamenes lista | bajar | bajar-ordinarios | leer
 """
 
 import json
@@ -10,14 +10,20 @@ import sys
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import httpx
 
 from laboral.bajar import DATOS, SITIO, limpiar
 
 DESDE = 1995
+ORDINARIOS_DESDE = "2014"
+TEXTO_DESDE = "2014"  # los textos más viejos copian artículos que ya cambiaron
+ANUNCIA = re.compile(r"^\W*(?:\d\W+)?(?:fija|absuelve|sistematiza|establece|atiende|informa|se pronuncia|emite|responde|da respuesta|"
+                     r"imparte|precisa|actualiza|refunde|determina|analiza|interpreta|delimita|define|sentido y alcance|doctrina|ley)\b", re.I)
 NORMATIVA = f"{SITIO}/legislacion/1624"
 CARPETA = DATOS / "dictamenes"
+CARPETA_ORDINARIOS = DATOS / "ordinarios"
 LISTA = DATOS / "lista_dictamenes.json"
 
 
@@ -41,17 +47,36 @@ def leer_mes(pagina: str) -> list[dict]:
     return documentos
 
 
+def solo_anuncia(resumen: str) -> bool:
+    """"Fija sentido y alcance de la ley 21.645" no dice qué fija: ahí hay que leer el texto completo."""
+    return bool(ANUNCIA.search(resumen)) and len(resumen) < 500 and "láusula" not in resumen
+
+
+def cuerpo(pagina: str) -> str:
+    """El texto sin el encabezado ni la firma, que traen nombres y direcciones. Vacío si el sitio solo tiene el PDF."""
+    hallado = re.search(r'<div id="article_i__w3_ar_ArticuloCompleto_cuerpo_1"[^>]*>(.*?)(?=<div id="article_i__|<h4|<div class="(?:recuadro|relacion|figure))', pagina, re.S)
+    lineas = limpiar(hallado[1]).split("\n") if hallado else []
+    destinatario = [i for i, linea in enumerate(lineas[:80]) if re.match(r"\s*(?:A|PARA)\s*:", linea)]
+    lineas = lineas[destinatario[-1] + 1:] if destinatario else lineas
+    inicio = next((i for i, linea in enumerate(lineas) if len(linea) > 120), len(lineas))
+    fin = next((i for i, linea in enumerate(lineas) if i > inicio and re.match(r"\W*(?:Saluda|Distribuci[óo]n\b|Concordancias\b)", linea)), len(lineas))
+    return "\n".join(lineas[inicio:fin])
+
+
 def leer_dictamen(pagina: str) -> dict:
-    """Solo la ficha y el resumen oficial: el texto completo trae nombres y direcciones de quienes consultaron."""
+    """La ficha y el resumen oficial. El texto completo solo se guarda cuando el resumen no dice nada."""
     def campo(patron: str) -> str:
         hallado = re.search(patron, pagina, re.S)
         return limpiar(hallado[1]).replace("\n", " ") if hallado else ""
 
-    fecha = re.search(r"iso8601-(\d{4})(\d\d)(\d\d)", pagina)
+    hallada = re.search(r"iso8601-(\d{4})(\d\d)(\d\d)", pagina)
+    fecha = "-".join(hallada.groups()) if hallada else ""
+    resumen = campo(r'<(?:p|div) class="abstract[^>]*>(.*?)</(?:p|div)>')
     return {"titulo": campo(r'<h3 class="titulo aid-[^>]*>(.*?)</h3>'),
-            "fecha": "-".join(fecha.groups()) if fecha else "",
+            "fecha": fecha,
             "materias": campo(r'<p class="epigrafe[^>]*>(.*?)</p>'),
-            "resumen": campo(r'<(?:p|div) class="abstract[^>]*>(.*?)</(?:p|div)>')}
+            "resumen": resumen,
+            "texto": cuerpo(pagina) if fecha >= TEXTO_DESDE and solo_anuncia(resumen) else ""}
 
 
 def leer() -> None:
@@ -93,34 +118,36 @@ def listar(web: httpx.Client) -> None:
     print(Counter(d["tipo"] for d in documentos.values()).most_common(10))
 
 
-def bajar(web: httpx.Client) -> None:
+def bajar(web: httpx.Client, tipo: str, desde: str, carpeta: Path) -> None:
     """Lo ya bajado no se vuelve a pedir. Si falla uno, se anota y se sigue; con cinco fallas, se para."""
-    dictamenes = [d["id"] for d in json.loads(LISTA.read_text()) if d["tipo"] == "Dictámenes"]
-    faltan = [n for n in dictamenes if not (CARPETA / f"{n}.html").exists()]
+    carpeta.mkdir(parents=True, exist_ok=True)
+    pedidos = [d["id"] for d in json.loads(LISTA.read_text()) if d["tipo"] == tipo and d["fecha"] >= desde]
+    faltan = [n for n in pedidos if not (carpeta / f"{n}.html").exists()]
     fallas = []
 
     def uno(numero: str) -> None:
         if len(fallas) >= 5:
             return
         try:
-            (CARPETA / f"{numero}.html").write_text(pedir(web, f"{NORMATIVA}/w3-article-{numero}.html"))
+            (carpeta / f"{numero}.html").write_text(pedir(web, f"{NORMATIVA}/w3-article-{numero}.html"))
         except httpx.HTTPError as error:
             fallas.append(f"{numero}: {error}")
 
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(uno, faltan))
-    print(f"Dictámenes en la lista: {len(dictamenes)}. Bajados: {len(list(CARPETA.glob('*.html')))}. Fallas: {fallas}")
+    print(f"{tipo} en la lista: {len(pedidos)}. Bajados: {len(list(carpeta.glob('*.html')))}. Fallas: {fallas}")
 
 
 def main() -> None:
     if sys.argv[1:] == ["leer"]:
         return leer()
-    CARPETA.mkdir(parents=True, exist_ok=True)
     with httpx.Client(timeout=60, follow_redirects=True) as web:
         if sys.argv[1:] == ["lista"]:
             listar(web)
         elif sys.argv[1:] == ["bajar"]:
-            bajar(web)
+            bajar(web, "Dictámenes", str(DESDE), CARPETA)
+        elif sys.argv[1:] == ["bajar-ordinarios"]:
+            bajar(web, "Ordinarios", ORDINARIOS_DESDE, CARPETA_ORDINARIOS)
         else:
             raise SystemExit(__doc__)
 

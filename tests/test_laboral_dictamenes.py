@@ -21,7 +21,7 @@ def test_del_dictamen_guarda_el_resumen_y_no_el_texto_con_nombres():
               '<div class="articulo"><p>A : SEÑOR JUAN PÉREZ</p></div>')
     ficha = leer_dictamen(pagina)
     assert ficha == {"titulo": "ORD. Nº2358/26", "fecha": "2014-06-27", "materias": "Quórum;",
-                     "resumen": "Debe considerarse el universo de trabajadores."}
+                     "resumen": "Debe considerarse el universo de trabajadores.", "texto": ""}
 
 
 def test_cita_dictamenes_solo_si_los_leyo():
@@ -65,3 +65,22 @@ def test_guarda_un_lugar_para_un_dictamen_reciente(monkeypatch):
     assert criterios.elegir({1: 0.9, 2: 0.8, 3: 0.7, 10: 0.5, 11: 0.4}, 0.3) == [1, 2, 10]
     assert criterios.elegir({1: 0.9, 10: 0.8, 3: 0.7, 11: 0.4}, 0.3) == [1, 10, 3]
     assert criterios.elegir({1: 0.9, 2: 0.8, 3: 0.7, 10: 0.2}, 0.3) == [1, 2, 3]
+
+
+def test_si_el_resumen_solo_anuncia_se_lee_el_texto_sin_nombres():
+    parrafo = "Por necesidades del servicio se fija el alcance de la ley. " * 4
+    pagina = ('<h3 class="titulo aid-1">ORD. N°67/1</h3><p class="fecha iso8601-20240119T00">19</p><p class="abstract aid-1">Fija sentido y alcance de la Ley N°21.645.</p>'
+              '<div id="article_i__w3_ar_ArticuloCompleto_cuerpo_1" class="articulo"><p>DE : DIRECTOR</p><p>A : SEÑOR JUAN SOTO</p>'
+              f'<p>CALLE FALSA 123</p><p>{parrafo}</p><p>El plazo es de 15 días.</p><p>Saluda a Ud.</p><p>ANA PÉREZ</p></div>'
+              '<div id="article_i__w3_ar_Articulo_Catalogacion_1">')
+    texto = leer_dictamen(pagina)["texto"]
+    assert texto.startswith("Por necesidades") and texto.endswith("15 días.")
+    con_doctrina = pagina.replace("Fija sentido y alcance de la Ley N°21.645.", "El empleador debe pagar el feriado.")
+    assert leer_dictamen(con_doctrina)["texto"] == ""
+    assert leer_dictamen(pagina.replace("20240119", "20070119"))["texto"] == ""  # puede copiar una ley que ya cambió
+
+
+def test_los_pedazos_del_texto_dicen_de_que_ley_hablan():
+    from laboral.criterios import pedazos
+    cortados = pedazos({"materias": "Cuidados;", "resumen": "Fija alcance de la ley 21.645.", "texto": "El plazo es de 15 días."})
+    assert cortados == ["Cuidados;\nFija alcance de la ley 21.645.", "Fija alcance de la ley 21.645.\nEl plazo es de 15 días."]

@@ -1,4 +1,6 @@
-"""Busca en los resúmenes de los dictámenes: cómo interpreta la ley la Dirección del Trabajo.
+"""Busca en los dictámenes: cómo interpreta la ley la Dirección del Trabajo.
+
+Usa el resumen oficial. Si el resumen solo anuncia el tema, usa también el texto completo.
 
 Son menos de cinco mil, así que se comparan todos en memoria, sin base de datos.
 Para crear los vectores: uv run --group local python -m laboral.criterios
@@ -6,6 +8,7 @@ Para crear los vectores: uv run --group local python -m laboral.criterios
 
 import json
 import re
+from collections import Counter
 from functools import cache
 
 import numpy as np
@@ -17,6 +20,7 @@ RESUMEN_MINIMO = 60  # los más cortos dicen cosas como "Atiende presentación q
 LARGO = 900  # letras por pedazo: hay resúmenes de casi 7.000
 PARA_RERANKER = 15
 MAXIMO = 3
+FRAGMENTOS = 3  # pedazos del texto completo que se leen de un mismo dictamen
 RECIENTE = "2014"  # uno de los tres lugares es para un dictamen desde este año: los viejos son cinco veces más
 RECIENTES_PARA_RERANKER = 8
 NOTA_MINIMA = 0.3
@@ -58,14 +62,21 @@ def reemplazos(todos: list[dict]) -> dict[str, str]:
     return {i: vigente(i) for i in nuevos}
 
 
-def pedazos(d: dict) -> list[str]:
-    """Corta el resumen entre oraciones. Cada pedazo empieza con las materias, para saber de qué habla."""
+def cortar(texto: str) -> list[str]:
+    """Corta entre oraciones, en grupos de hasta LARGO letras."""
     grupos = [""]
-    for oracion in re.split(r"(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ¿\d])", d["resumen"]):
+    for oracion in re.split(r"(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ¿\d])", texto):
         if grupos[-1] and len(grupos[-1]) + len(oracion) > LARGO:
             grupos.append("")
         grupos[-1] = f"{grupos[-1]} {oracion}".strip()
-    return [f"{d['materias'][:200]}\n{g}" for g in grupos]
+    return grupos
+
+
+def pedazos(d: dict) -> list[str]:
+    """Los del resumen y, si lo hay, los del texto. Cada uno empieza diciendo de qué habla el dictamen."""
+    del_texto = cortar(d["texto"]) if d.get("texto") else []
+    return ([f"{d['materias'][:200]}\n{g}" for g in cortar(d["resumen"])]
+            + [f"{d['resumen'][:200]}\n{g}" for g in del_texto])
 
 
 def sin_repetidos(todos: list[dict]) -> list[dict]:
@@ -118,26 +129,60 @@ def elegir(notas: dict[int, float], minima: float) -> list[int]:
     return orden[:MAXIMO]
 
 
+def candidatos(vector) -> list[int]:
+    """Los pedazos más parecidos, con un tope por dictamen para que uno largo no ocupe todos los lugares."""
+    cuantos: Counter[int] = Counter()
+    primeros, recientes = [], []
+    for i in map(int, np.argsort(-(vectores() @ vector))):
+        lugar = indice()[i][0]
+        cuantos[lugar] += 1
+        if cuantos[lugar] > FRAGMENTOS:
+            continue
+        if len(primeros) < PARA_RERANKER:
+            primeros.append(i)
+        elif es_reciente(lugar):
+            recientes.append(i)
+        if len(recientes) == RECIENTES_PARA_RERANKER:
+            break
+    return primeros + recientes
+
+
+def para_leer(lugar: int, encontrados: list[int]) -> str:
+    """El resumen y, si solo anuncia, los fragmentos encontrados en el orden del texto."""
+    d = dictamenes()[lugar]
+    if not d.get("texto"):
+        return d["resumen"]
+    fragmentos = [indice()[i][1].split("\n", 1)[1] for i in sorted(encontrados) if indice()[i][0] == lugar]
+    return "\n[...]\n".join(dict.fromkeys([d["resumen"], *fragmentos]))
+
+
 def buscar_dictamenes(pregunta: str, vector, minima: float = NOTA_MINIMA) -> list[dict]:
     """Hasta tres dictámenes, con uno reciente si alguno viene al caso. Ninguno si no vienen al caso."""
     from laboral.significado import LOTE_RERANKER, modelo_reranker
 
-    orden = [indice()[i] for i in np.argsort(-(vectores() @ vector))]
-    recientes = [par for par in orden[PARA_RERANKER:] if es_reciente(par[0])]
-    cercanos = orden[:PARA_RERANKER] + recientes[:RECIENTES_PARA_RERANKER]
-    notas = modelo_reranker().predict([(pregunta, t) for _, t in cercanos], batch_size=LOTE_RERANKER)
+    cercanos = candidatos(vector)
+    notas = modelo_reranker().predict([(pregunta, indice()[i][1]) for i in cercanos], batch_size=LOTE_RERANKER)
     mejores: dict[int, float] = {}
-    for (i, _), nota in zip(cercanos, notas):
-        i = lugar_del_vigente().get(i, i)
-        mejores[i] = max(float(nota), mejores.get(i, 0))
-    return [{**dictamenes()[i], "nota": mejores[i]} for i in elegir(mejores, minima)]
+    for i, nota in zip(cercanos, notas):
+        lugar = indice()[i][0]
+        lugar = lugar_del_vigente().get(lugar, lugar)
+        mejores[lugar] = max(float(nota), mejores.get(lugar, 0))
+    return [{**dictamenes()[i], "resumen": para_leer(i, cercanos), "nota": mejores[i]} for i in elegir(mejores, minima)]
 
 
 def main() -> None:
     from laboral.significado import crear_embeddings
 
     textos = [t for _, t in indice()]
-    creados = crear_embeddings(textos, lote=32).astype("float32")
+    listos = {}
+    if VECTORES.exists():  # lo que no cambió no se vuelve a calcular
+        antes = np.load(VECTORES)
+        listos = dict(zip(antes["textos"].tolist(), antes["vectores"]))
+    nuevos = [t for t in dict.fromkeys(textos) if t not in listos]
+    print(f"{len(nuevos)} pedazos nuevos", flush=True)
+    if nuevos:
+        listos |= zip(nuevos, crear_embeddings(nuevos, lote=32).astype("float32"))
+    creados = np.stack([listos[t] for t in textos])
     np.savez(VECTORES, textos=textos, vectores=creados)
     print(f"{len(dictamenes())} dictámenes en {len(textos)} pedazos, el más largo de {max(map(len, textos))} letras, con NaN: {np.isnan(creados).any()}")
 
