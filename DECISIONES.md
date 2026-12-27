@@ -726,3 +726,15 @@ Las mismas 100 preguntas de ajuste, leyendo los mismos artículos y dictámenes 
 - **Visto después de elegir:** sumar las dos notas daba 1 más en ajuste y hasta 5 más en las de los exámenes. No se cambió, porque elegirlo por ese resultado sería ajustar a las preguntas que confirman.
 - **Qué no se midió:** si las respuestas mejoran, ni el efecto del aviso. Se probó una en la página, la 61126: ahora distingue bien el 75% del 100%, pero avisa que no encontró la regla para cuando firman los dos sindicatos. El resumen de ese dictamen no la trae.
 - **El 55% del examen es de la versión anterior.**
+
+### 2026-12-27. La página se rediseñó alrededor de la fuente
+
+**Por qué:** al usuario no le gustaba, y para ver de dónde salía una respuesta había que bajar. Se compararon tres diseños con una respuesta real y eligió el de color.
+
+**Qué cambia:** la respuesta va a un lado y los artículos citados al otro, en el orden en que se citan. Los que se encontraron y no se citaron quedan cerrados aparte.
+
+**Qué se corrigió de paso:** la tarjeta mostraba la parte del artículo que encontró la búsqueda, no la que respalda la respuesta. En la pregunta de las vacaciones mostraba cuándo conviene tomarlas, y no los 15 días. Ahora cada cita abre la parte más parecida a la frase que la usa.
+
+- **Es una comparación de palabras, no una certeza.** En una respuesta larga, para el artículo 14 eligió la definición de trabajo adolescente y no el máximo de horas. El artículo completo siempre queda a un clic.
+- **Solo cambia lo que se muestra.** El modelo lee lo mismo que antes, así que el examen no cambia.
+- **La letra viene de Google Fonts:** el navegador de cada visita la pide a Google. Para el enlace público conviene servirla desde la misma página.

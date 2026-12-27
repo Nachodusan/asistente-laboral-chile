@@ -5,43 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asistente laboral · Código del Trabajo de Chile</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="/estatico/estilo.css">
 <script src="/estatico/pagina.js" defer></script>
 </head>
 <body>
 <header>
-  <p class="marca">Asistente laboral</p>
-  <nav aria-label="Secciones">
-    <a href="#preguntar">Preguntar</a>
-    <a href="#resultados">Qué tan bien responde</a>
-  </nav>
+  <div class="ancho barra-sitio">
+    <a class="marca" href="#preguntar">Asistente laboral</a>
+    <nav aria-label="Secciones">
+      <a href="#preguntar">Preguntar</a>
+      <a href="#resultados">Qué tan bien responde</a>
+    </nav>
+  </div>
+  <div class="ancho portada" id="portada-preguntar">
+    <form id="formulario">
+      <h1><label for="texto">Pregunta por tus derechos en el trabajo</label></h1>
+      <p class="bajada">Te respondo con la ley laboral chilena y te muestro el artículo de donde sale.</p>
+      <div class="campo">
+        <input id="texto" name="texto" required minlength="3" maxlength="300" autocomplete="off" enterkeyhint="search"
+               placeholder="¿Cuántos días de vacaciones me tocan?">
+        <button type="submit">Preguntar</button>
+      </div>
+    </form>
+    <svg class="dibujo" viewBox="60 14 330 350" aria-hidden="true">
+      <path d="M70 332h310l-22 24H96z" fill="#173ba8"/>
+      <path d="M92 52 300 24q14-2 16 12l34 262q2 14-12 16L132 342q-14 2-16-12L82 68q-2-14 10-16z" fill="#c8321f"/>
+      <path d="M116 330q-2-20 16-23l216-29 2 20q2 14-12 16L132 342q-14 2-16-12z" fill="#fff"/>
+      <path d="M122 322l222-30M121 330l224-30" stroke="#c9cfde" stroke-width="2"/>
+      <path d="M92 52l22-3 33 257-15 2q-14 2-16 14L82 68q-2-14 10-16z" fill="#9f2315"/>
+      <path d="M152 86l134-18 11 84-134 18z" fill="#fff"/>
+      <text transform="translate(170 118) rotate(-7.6)" font-weight="800" font-size="19" fill="#14204a">Código<tspan x="0" dy="24">del Trabajo</tspan></text>
+      <path d="M322 82l46-6 5 34-46 6z" fill="#ffd23f"/><path d="M329 136l58-8 5 34-58 8z" fill="#7fd6ff"/><path d="M337 192l42-6 5 34-42 6z" fill="#ffd23f"/>
+      <text transform="translate(338 159) rotate(-7.6)" font-weight="800" font-size="14" fill="#14204a">art. 67</text>
+    </svg>
+  </div>
+  <div class="ancho portada-examen" id="portada-resultados" hidden>
+    <h1>Respondió bien <span id="logro"></span> preguntas del examen</h1>
+    <div id="examen"></div>
+  </div>
 </header>
 
-<main id="vista-preguntar">
-  <form id="formulario">
-    <h1><label for="texto">Pregúntale al <mark>Código del Trabajo</mark></label></h1>
-    <div class="campo">
-      <input id="texto" name="texto" required minlength="3" maxlength="300" autocomplete="off" enterkeyhint="search"
-             placeholder="¿Cuántos días de vacaciones me corresponden al año?">
-      <button type="submit">Buscar</button>
-    </div>
-    <p class="nota">Escribe como hablas. Una inteligencia artificial te responde con el Código del Trabajo, las leyes sobre licencias, postnatal y seguro de cesantía, y los dictámenes de la Dirección del Trabajo, y te muestra qué usó. Puede equivocarse, y no es asesoría legal.</p>
-    <p class="nota">No escribas nombres, RUT ni otros datos personales. Tu pregunta se envía a Anthropic, la empresa del modelo que redacta. Esta página no la guarda.</p>
-  </form>
+<main id="vista-preguntar" class="ancho">
   <section id="ejemplos" aria-label="Preguntas de ejemplo"><ul></ul></section>
   <section id="respuesta" aria-live="polite" hidden></section>
+  <p class="nota" id="aviso"><span>Una inteligencia artificial escribe la respuesta. Puede equivocarse, y no es asesoría legal. </span>No escribas nombres, RUT ni otros datos personales: tu pregunta se envía a Anthropic, la empresa del modelo que redacta. Esta página no la guarda.</p>
 </main>
 
-<main id="vista-resultados" hidden>
-  <h1>Respondió bien <mark id="logro"></mark> preguntas del examen</h1>
-  <p id="notas"></p>
-  <div class="prosa">
+<main id="vista-resultados" class="ancho" hidden>
+  <section class="prosa">
+    <h2>Cómo se midió</h2>
     <p id="como"></p>
     <p>El examen se corrió una sola vez, el 27 de diciembre de 2026, con preguntas que habíamos apartado y no usamos para ajustar nada. Corrigió otro modelo de inteligencia artificial, que comparó cada respuesta con la oficial y también puede equivocarse. Después mejoró un poco la búsqueda de dictámenes, y las respuestas no se volvieron a medir.</p>
     <p id="anterior"></p>
     <p id="busqueda"></p>
-  </div>
-  <section>
+  </section>
+  <section class="busquedas">
     <h2>Cuatro formas de buscar</h2>
     <p class="nota">Preguntas en las que el artículo citado salió entre los primeros cinco</p>
     <div id="grafico"></div>
@@ -56,7 +77,7 @@
 </main>
 
 <footer>
-  <p>Texto del Código: <a href="https://www.leychile.cl" rel="noopener">Ley Chile</a>, de la Biblioteca del Congreso Nacional, versión vigente desde el 23 de julio de 2026. También partes del DFL 44 de 1978, la Ley 20.545 y la Ley 19.728, bajadas el 27 de diciembre de 2026. Este proyecto no pertenece a la Biblioteca ni a la Dirección del Trabajo.
+  <p class="ancho">Texto del Código: <a href="https://www.leychile.cl" rel="noopener">Ley Chile</a>, de la Biblioteca del Congreso Nacional, versión vigente desde el 23 de julio de 2026. También partes del DFL 44 de 1978, la Ley 20.545 y la Ley 19.728, bajadas el 27 de diciembre de 2026. Este proyecto no pertenece a la Biblioteca ni a la Dirección del Trabajo.
   Ante un problema en tu trabajo, consulta en <a href="https://www.dt.gob.cl" rel="noopener">dt.gob.cl</a> o con un abogado.</p>
 </footer>
 
