@@ -619,6 +619,6 @@ Las mismas 100 preguntas de ajuste, leyendo los mismos artículos y dictámenes 
 - **En aciertos, Qwen, Sonnet y Opus empatan.** Sonnet acierta 6 que Qwen no, y pierde 4. Opus acierta 3 que Sonnet no, y pierde 2. Con 100 preguntas, eso no es una diferencia.
 - **Haiku queda descartado:** pierde 16 que Sonnet acierta y gana 2. Sus errores suelen ser aplicar a todos una regla de un grupo.
 - **En errores, Sonnet no tuvo ninguno y Qwen 5.** Es una señal a favor, no una prueba. Uno de los 5, el de las 40 horas, ya estaba corregido: Qwen respondió antes de que se agregara el aviso de vigencia, y los de Claude sí lo leyeron.
-- **El corrector:** en Qwen coincidió con GLM-5.3 en 86 de las 97 que los dos calificaron. Es algo menos estricto con los errores: 5 que GLM marcó como error son para él incompletas.
+- **El corrector:** en Qwen coincidió con GLM-5.3 en 80 de las 91 que los dos calificaron. Es algo menos estricto con los errores: 5 que GLM marcó como error son para él incompletas.
 - **¿Se favorece Opus?** Se leyeron los casos en que Qwen, Sonnet y Opus no coincidían y no se vio. Sí hay notas parejas que quedaron distintas: en la 60119 y la 72207, Sonnet y Opus dicen casi lo mismo y recibieron notas diferentes.
 - **No se compara con el examen:** es otra muestra, otro corrector y las fuentes de antes.
