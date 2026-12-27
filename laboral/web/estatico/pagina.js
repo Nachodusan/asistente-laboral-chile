@@ -70,7 +70,7 @@ async function redactar(r, caja) {
 }
 
 function mostrar(r) {
-  const encontrados = [...r.otras_normas, ...r.articulos];
+  const encontrados = [...r.articulos, ...r.otras_normas].sort((a, b) => b.nota - a.nota);
   const tarjetas = encontrados.map(tarjeta);
   vistos = new Map(encontrados.map((a) => [a.clave, a]));
   const caja = crear("div", { className: "redactada" }, crear("p", { className: "nota", textContent: "Leyendo los artículos para responderte…" }));
@@ -80,7 +80,7 @@ function mostrar(r) {
     ? [crear("p", { className: "lugar", textContent: r.pregunta }),
        caja,
        crear("h2", { className: "seccion", textContent: "Artículos encontrados" }),
-       crear("p", { className: "nota", textContent: (r.otras_normas.length ? "Primero los de otras normas y después los del Código" : "Están ordenados") + ", del más al menos parecido. Puede que el que buscas no sea el primero, o que no esté." }),
+       crear("p", { className: "nota", textContent: "Están ordenados del más al menos parecido. Puede que el que buscas no sea el primero, o que no esté." }),
        crear("div", {}, ...tarjetas)]
     : [crear("div", { className: "sin-respuesta" },
          crear("h2", { textContent: "No encontramos un artículo que responda eso" }),

@@ -79,7 +79,7 @@ def ficha(clave_articulo: str) -> dict:
 
 
 def tarjeta(h: Hallazgo) -> dict:
-    return {**ficha(h.articulo), "parte": h.parte, "fragmento": agrupar_incisos(todos()[h.articulo])[h.parte]}
+    return {**ficha(h.articulo), "parte": h.parte, "nota": h.nota, "fragmento": agrupar_incisos(todos()[h.articulo])[h.parte]}
 
 
 def vector_de(pregunta: str):
