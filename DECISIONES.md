@@ -532,3 +532,22 @@ Se leyeron las 56 respuestas incompletas o sin responder: 29 de ajuste y 27 del 
 - **La lectura de textos completos ya ayuda:** de las 56, 25 citan un dictamen y ahora 11 reciben uno de los citados. Falta medir si responden mejor.
 - **Leer más artículos rinde poco:** con 8 en vez de 5, las fallas con todos los artículos citados a la vista pasan de 31 a 36 de 56, con un 50% más de texto. En las 100 de ajuste, de 72 a 74.
 - **Tres normas concentran 9 de las 16 del segundo grupo:** la Ley 20.545 y el DFL 44 (postnatal y cálculo del subsidio), y la Ley 19.728 (seguro de cesantía).
+
+### 2026-12-27. Dos normas más, buscadas aparte del Código
+
+Se sumaron el DFL 44 de 1978 (cómo se calcula y se paga el subsidio por licencia) y parte de la Ley 20.545 (postnatal parental y subsidio maternal): 28 artículos.
+
+- **No entran completas.** El artículo 1 de la Ley 20.545 copia artículos del Código como estaban en 2011. Tampoco entran los que solo cambian el DFL 44, los derogados, los que reparten fondos entre instituciones ni los transitorios.
+- **La Ley 19.728 (seguro de cesantía) queda pendiente.** El PDF que se bajó era el texto original de 2001, que dejó de regir en 2008. El programa ahora rechaza cualquier PDF que no diga "Última Versión".
+- **En la misma lista empeoraban la búsqueda.** De las 394 preguntas de ajuste, en 103 cambiaban los candidatos. En esas, los casos con todos los artículos citados entre los cinco primeros bajaban de 71 a 66.
+- **Se buscan aparte.** Se suman hasta dos artículos, y los que ellos nombran, solo si vienen al caso. Los cinco del Código quedan iguales.
+- **Nota mínima 0,3**, la misma que los dictámenes.
+
+| Qué se midió, sin gastar saldo | Resultado |
+|---|---|
+| Preguntas de postnatal y subsidio que habían fallado y ahora reciben el artículo que las responde | 5 de 7 |
+| Preguntas nuevas sobre licencias, escritas por Claude, que lo reciben | 8 de 12 |
+| Preguntas de ajuste a las que se les suma algo | 21 de 394 |
+
+- **También se suma de más:** en algunas de las 21, como los días de permiso del padre, el artículo agregado no hace falta. Alarga la lectura y puede distraer al modelo.
+- **Qué no se midió:** las respuestas. El 69% del examen es de una versión anterior. Las 7 preguntas son las que motivaron el cambio, así que no prueban que funcione con otras.

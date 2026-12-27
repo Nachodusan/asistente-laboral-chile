@@ -21,6 +21,7 @@ from evaluacion.medir_respuestas import precios
 from laboral.articulos import clave
 from laboral.bajar import DATOS, SEMILLA
 from laboral.criterios import buscar_dictamenes
+from laboral.otras import buscar_otras, sumar
 from laboral.partes import agrupar_incisos
 from laboral.responder import MODELO, armar_mensajes, aviso, con_remisiones, redactar
 from laboral.separar import SEPARACION
@@ -91,6 +92,7 @@ def main() -> None:
     consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
 
     criterios = {p["numero"]: buscar_dictamenes(p["pregunta"], v) if con_dictamenes else [] for p, v in zip(preguntas, consultas)}
+    ajenos = {p["numero"]: buscar_otras(p["pregunta"], v) for p, v in zip(preguntas, consultas)}
 
     def uno(modelo: str, p: dict, consulta) -> dict:
         # El nombre depende de todo lo que lee el modelo: si cambia la ley o un dictamen, se vuelve a preguntar.
@@ -98,6 +100,7 @@ def main() -> None:
         claves = primeros[p["numero"]]
         elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
         articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
+        articulos = sumar(articulos, ajenos[p["numero"]], todos)
         leido = json.dumps([p["numero"], modelo, PROMPT, armar_mensajes(p["pregunta"], articulos, criterios[p["numero"]]), p["respuesta"]])
         guardada = A_MEDIAS / f"{hashlib.sha256(leido.encode()).hexdigest()[:24]}.json"
         if guardada.exists():

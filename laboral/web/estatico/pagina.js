@@ -70,8 +70,9 @@ async function redactar(r, caja) {
 }
 
 function mostrar(r) {
-  const tarjetas = r.articulos.map(tarjeta);
-  vistos = new Map(r.articulos.map((a) => [a.clave, a]));
+  const encontrados = [...r.otras_normas, ...r.articulos];
+  const tarjetas = encontrados.map(tarjeta);
+  vistos = new Map(encontrados.map((a) => [a.clave, a]));
   const caja = crear("div", { className: "redactada" }, crear("p", { className: "nota", textContent: "Leyendo los artículos para responderte…" }));
   if (r.hay_respuesta) redactar(r, caja);
   else ultima++;
@@ -79,11 +80,11 @@ function mostrar(r) {
     ? [crear("p", { className: "lugar", textContent: r.pregunta }),
        caja,
        crear("h2", { className: "seccion", textContent: "Artículos encontrados" }),
-       crear("p", { className: "nota", textContent: "Están ordenados del más al menos parecido. Puede que el que buscas no sea el primero, o que no esté." }),
+       crear("p", { className: "nota", textContent: (r.otras_normas.length ? "Primero los de otras normas y después los del Código" : "Están ordenados") + ", del más al menos parecido. Puede que el que buscas no sea el primero, o que no esté." }),
        crear("div", {}, ...tarjetas)]
     : [crear("div", { className: "sin-respuesta" },
          crear("h2", { textContent: "No encontramos un artículo que responda eso" }),
-         crear("p", { className: "nota", textContent: "Prueba con más detalles, o con otras palabras. Aquí solo está el Código del Trabajo de Chile." })),
+         crear("p", { className: "nota", textContent: "Prueba con más detalles, o con otras palabras. Aquí están el Código del Trabajo de Chile y las reglas del subsidio por licencia y maternidad." })),
        crear("details", {}, crear("summary", { textContent: "Ver igual los más parecidos" }), ...tarjetas)]));
 }
 

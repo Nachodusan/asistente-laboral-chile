@@ -93,6 +93,8 @@ def pagina(base, monkeypatch):
     simulado.with_options = lambda **_: simulado
     monkeypatch.setattr(web, "cliente_deepinfra", lambda: simulado)
     monkeypatch.setattr(web, "buscar_dictamenes", lambda *_: [])
+    monkeypatch.setattr(web.otras, "buscar_otras", lambda *_: [])
+    monkeypatch.setattr(web.otras, "otros_articulos", lambda: {})
     monkeypatch.setattr(web, "articulos", lambda: {"22": {"articulo": "22", "ubicacion": "Jornada", "texto": "Cuarenta horas."}})
     vector = Objeto(astype=lambda _: None)
     monkeypatch.setitem(sys.modules, "laboral.significado", Objeto(crear_embeddings=lambda _: [vector]))

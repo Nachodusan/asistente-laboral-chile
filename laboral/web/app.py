@@ -20,11 +20,11 @@ from pydantic import BaseModel, Field
 
 from asistente.base import conectar
 from asistente.embeddings import cliente_deepinfra
-from laboral import limites
+from laboral import criterios, limites, otras
 from laboral.articulos import clave
 from laboral.bajar import DATOS
-from laboral.buscador import buscar
-from laboral.criterios import buscar_dictamenes, vectores
+from laboral.buscador import Hallazgo, buscar
+from laboral.criterios import buscar_dictamenes
 from laboral.partes import agrupar_incisos
 from laboral.responder import MAX_SALIDA, armar_mensajes, con_remisiones, redactar
 from laboral.vigencia import vigencia
@@ -42,7 +42,7 @@ async def preparar(_: FastAPI):
     limites.preparar()
     with conectar() as con:
         buscar(con, "¿Cuánto dura la jornada?")
-        vectores()  # deja los modelos cargados antes de la primera pregunta
+        criterios.vectores(), otras.vectores()  # deja los modelos cargados antes de la primera pregunta
     yield
 
 
@@ -68,9 +68,24 @@ class PedidoDeRespuesta(Pregunta):
     articulos: list[Encontrado] = Field(min_length=1, max_length=5)
 
 
+@cache
+def todos() -> dict[str, dict]:
+    return articulos() | otras.otros_articulos()
+
+
 def ficha(clave_articulo: str) -> dict:
-    a = articulos()[clave_articulo]
+    a = todos()[clave_articulo]
     return {"clave": clave_articulo, "articulo": a["articulo"], "ubicacion": a["ubicacion"].split(" > "), "vigencia": vigencia(a)}
+
+
+def tarjeta(h: Hallazgo) -> dict:
+    return {**ficha(h.articulo), "parte": h.parte, "fragmento": agrupar_incisos(todos()[h.articulo])[h.parte]}
+
+
+def vector_de(pregunta: str):
+    from laboral.significado import crear_embeddings
+
+    return crear_embeddings([pregunta])[0].astype("float32")
 
 
 def contar(pedido: Request, tipo: str) -> str:
@@ -87,30 +102,29 @@ def preguntar(p: Pregunta, pedido: Request) -> dict:
         raise HTTPException(422, "La pregunta está vacía")
     contar(pedido, "buscar")
     with turno, conectar() as con:
-        hallazgos = buscar(con, pregunta)
-    return {"pregunta": pregunta, "hay_respuesta": bool(hallazgos) and hallazgos[0].nota >= NOTA_MINIMA,
-            "articulos": [{**ficha(h.articulo), "parte": h.parte,
-                           "fragmento": agrupar_incisos(articulos()[h.articulo])[h.parte]} for h in hallazgos]}
+        hallazgos, ajenos = buscar(con, pregunta), otras.buscar_otras(pregunta, vector_de(pregunta))
+    return {"pregunta": pregunta, "hay_respuesta": bool(ajenos) or bool(hallazgos) and hallazgos[0].nota >= NOTA_MINIMA,
+            "articulos": [tarjeta(h) for h in hallazgos], "otras_normas": [tarjeta(h) for h in ajenos]}
 
 
 def redactar_con_tope(pregunta: str, leidos: list[dict]):
     """Aparta el costo máximo antes de pedir la respuesta y después lo cambia por el real."""
-    from laboral.significado import crear_embeddings
-
     with turno:
-        criterios = buscar_dictamenes(pregunta, crear_embeddings([pregunta])[0].astype("float32"))
-    maximo = limites.costo_maximo(armar_mensajes(pregunta, leidos, criterios), MAX_SALIDA)
+        vector = vector_de(pregunta)
+        dictamenes, ajenos = buscar_dictamenes(pregunta, vector), otras.buscar_otras(pregunta, vector)
+    leidos = otras.sumar(leidos, ajenos, articulos())
+    maximo = limites.costo_maximo(armar_mensajes(pregunta, leidos, dictamenes), MAX_SALIDA)
     dia = limites.apartar(maximo)
     try:
         # Sin reintentos: cada uno se cobraría aparte.
-        r = redactar(pregunta, leidos, dictamenes=criterios, cliente=cliente_deepinfra().with_options(timeout=60, max_retries=0))
+        r = redactar(pregunta, leidos, dictamenes=dictamenes, cliente=cliente_deepinfra().with_options(timeout=60, max_retries=0))
     except (openai.APIStatusError, RuntimeError) as error:
         # Si la rechazaron (sin saldo, sin clave) no se cobra. Si falló a medias, quizás sí: lo apartado queda como gastado.
         if getattr(error, "status_code", 400) < 500:
             limites.ajustar(dia, maximo, limites.costo(0, 0))
         raise
     limites.ajustar(dia, maximo, limites.costo(r.tokens_entrada, r.tokens_salida))
-    return criterios, r
+    return dictamenes, r
 
 
 @app.post("/api/redactar")
@@ -123,7 +137,7 @@ def redactar_respuesta(p: PedidoDeRespuesta, pedido: Request) -> dict:
         raise HTTPException(404, "No existe ese artículo") from None
     persona = contar(pedido, "redactar")
     try:
-        criterios, r = redactar_con_tope(p.texto, con_remisiones(elegidos, fragmentos, articulos()))
+        dictamenes, r = redactar_con_tope(p.texto, con_remisiones(elegidos, fragmentos, articulos()))
     except limites.SinPresupuesto:
         limites.devolver(persona, "redactar")
         registro.warning("se llegó al tope de gasto del día")
@@ -135,16 +149,16 @@ def redactar_respuesta(p: PedidoDeRespuesta, pedido: Request) -> dict:
     registro.info("respuesta: %.1f s, %d + %d tokens", r.segundos, r.tokens_entrada, r.tokens_salida)
     citados = dict.fromkeys(re.findall(r"\[\[(\w+)\]\]", r.texto or ""))
     # De los dictámenes se muestra el enlace al sitio oficial, no el texto.
-    return {"respuesta": r.texto, "nombres": {c: articulos()[c]["articulo"] for c in citados if c in articulos()},
+    return {"respuesta": r.texto, "nombres": {c: todos()[c]["articulo"] for c in citados if c in todos()},
             "dictamenes": {f"d{d['id']}": {"numero": d["numero"], "anio": d["fecha"][:4], "enlace": d["enlace"]}
-                           for d in criterios if f"d{d['id']}" in citados}}
+                           for d in dictamenes if f"d{d['id']}" in citados}}
 
 
 @app.get("/api/articulos/{clave_articulo}")
 def articulo(clave_articulo: str) -> dict:
-    if clave_articulo not in articulos():
+    if clave_articulo not in todos():
         raise HTTPException(404, "No existe ese artículo")
-    return {**ficha(clave_articulo), "partes": agrupar_incisos(articulos()[clave_articulo])}
+    return {**ficha(clave_articulo), "partes": agrupar_incisos(todos()[clave_articulo])}
 
 
 @app.get("/api/panel")

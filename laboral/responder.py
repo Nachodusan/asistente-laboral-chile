@@ -18,8 +18,8 @@ CITA = re.compile(r"\s*[\[【(]\s*(?:art(?:[íi]culos?|s?\.)?\s*)([^\]】)]+)[\]
 
 CITA_DICTAMEN = re.compile(r"\s*[\[【(]\s*(?:dict(?:[áa]men(?:es)?|s?\.)?|ord\.?)\s*(?:n[°º.]*\s*)?([\d./,;y\s]+)[\]】)]", re.I)
 
-REMISION = re.compile(r"\bart[íi]culos?\s+(\d+(?:\s*-\s*(?:Ñ|A?[A-Z])\b)?(?:\s+(?:bis|ter|qu[áa]ter))?)(?!\d)"
-                      r"(?!\s*[°º]?\s*(?:,[^,.;]{0,40},\s*)?(?:y \d+ )?(?:de la ley|de la Ley|del Código (?!del Trabajo)|del decreto|de la Constitución))")
+REMISION = re.compile(r"\bart[íi]culos?\s+(\d+(?:\s*-\s*(?:Ñ|A?[A-Z])\b)?(?:\s+(?:bis|ter|qu[áa]ter))?)(?!\d|\s+(?:bis|ter)\b)"
+                      r"(?!\s*[°º]?\s*(?:,[^,.;]{0,40},\s*)?(?:y \d+ )?(?:de la ley|de la Ley|del Código (?!del Trabajo)|del decreto|al decreto|de la Constitución))")
 MAX_REMISIONES = 3
 
 PROMPT = f"""Eres un asistente que explica el Código del Trabajo de Chile a personas que no son abogadas.
@@ -51,12 +51,33 @@ También te paso dictámenes de la Dirección del Trabajo, que explican cómo se
 - No nombres a las personas ni a las empresas que aparecen en los dictámenes.
 - Cítalos por su número, así: [dict. 1389/7]."""
 
+# Solo se agrega cuando hay artículos de otra norma.
+PROMPT_OTRAS = """
+
+Algunos artículos son de otra norma: lo dice su número, como "8 del DFL 44". No son del Código del Trabajo.
+- Cítalos con el nombre de la norma, así: [art. 8 del DFL 44] o [art. 7 de la Ley 20.545]."""
+
+
+def nombrados(articulo: dict, fragmento: str, todos: dict[str, dict]) -> list[str]:
+    """Las claves de los artículos que nombra un fragmento.
+
+    En el DFL 44, "el artículo 4°" es el suyo y "el artículo 197 bis" es del Código: el DFL no llega a ese número.
+    """
+    numeros = REMISION.findall(fragmento)
+    if "norma" not in articulo:
+        return [clave(n) for n in numeros]
+    propias = [c for c, a in todos.items() if a.get("norma") == articulo["norma"]]
+    salida = [propia if (propia := clave(f"{n} {articulo['norma']}")) in propias else clave(n) for n in numeros]
+    lugar = propias.index(clave(articulo["articulo"]))
+    # El 8 bis no se entiende sin el 8, y lo nombra así: "el artículo anterior".
+    return propias[max(lugar - 1, 0):lugar] * ("artículo anterior" in fragmento) + salida
+
 
 def con_remisiones(articulos: list[dict], fragmentos: list[str], todos: dict[str, dict]) -> list[dict]:
     """Suma los artículos que nombran los fragmentos encontrados: ahí suelen estar las excepciones."""
     leidos = {clave(a["articulo"]) for a in articulos}
-    nombrados = dict.fromkeys(clave(n) for f in fragmentos for n in REMISION.findall(f))
-    return articulos + [todos[c] for c in nombrados if c in todos and c not in leidos][:MAX_REMISIONES]
+    claves = dict.fromkeys(c for a, f in zip(articulos, fragmentos) for c in nombrados(a, f, todos))
+    return articulos + [todos[c] for c in claves if c in todos and c not in leidos][:MAX_REMISIONES]
 
 
 @dataclass(frozen=True)
@@ -90,7 +111,7 @@ def armar_mensajes(pregunta: str, articulos: list[dict], dictamenes: list[dict] 
            for a in articulos]
     criterios = [f'<dictamen numero="{d["numero"]}" fecha="{d["fecha"]}" materias="{d["materias"]}">\n{d["resumen"]}\n</dictamen>'
                  for d in dictamenes]
-    return [{"role": "system", "content": PROMPT + (PROMPT_DICTAMENES if dictamenes else "")},
+    return [{"role": "system", "content": PROMPT + (PROMPT_OTRAS if any("norma" in a for a in articulos) else "") + (PROMPT_DICTAMENES if dictamenes else "")},
             {"role": "user", "content": "\n\n".join(ley + criterios) + f"\n\n<pregunta>{pregunta}</pregunta>"}]
 
 

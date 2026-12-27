@@ -24,8 +24,8 @@ FILA = re.compile(r"\s*(\d+)\s{3,}(\d+)$")  # las tablas de descanso de los trip
 
 
 def clave(articulo: str) -> str:
-    """'183-J', '183 J' y '183-j' son el mismo artículo."""
-    return re.sub(r"[\s°º.-]+", "", articulo).lower().replace("á", "a")
+    """'183-J', '183 J' y '183-j' son el mismo artículo. También '8 del DFL 44' y '8 DFL N° 44'."""
+    return re.sub(r"[\s°º.-]+", "", re.sub(r"(?i)\b(?:del|de la)\b|\bn[°º]", "", articulo)).lower().replace("á", "a")
 
 
 def renglones(paginas: list[str]) -> list[str]:

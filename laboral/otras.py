@@ -1,0 +1,121 @@
+"""Artículos de otras normas que completan el Código: cálculo del subsidio por licencia y permiso postnatal.
+
+Se buscan aparte y se suman a los artículos del Código. En la misma lista les quitaban el lugar: ver DECISIONES.md.
+Cada artículo lleva el nombre de su norma en el número ("8 bis del DFL 44"), para no confundirlo con el del Código.
+Los PDF se bajan a mano de Ley Chile, igual que el del Código.
+Uso: uv run --with pypdf --group local python -m laboral.otras
+"""
+
+import json
+import re
+from functools import cache
+
+import numpy as np
+
+from laboral.articulos import clave, renglones, separar
+from laboral.bajar import DATOS
+from laboral.buscador import Hallazgo
+from laboral.partes import agrupar_incisos, partes
+from laboral.responder import con_remisiones
+
+ARTICULOS = DATOS / "otras_normas.json"
+VECTORES = DATOS / "vectores_otras.npz"
+PARA_RERANKER = 10
+NOTA_MINIMA = 0.3  # la misma que los dictámenes
+MAXIMO = 2
+
+# Se dejan afuera los artículos que solo cambian otra ley (ya están, al día, en el Código o en el DFL 44), los derogados,
+# los que reparten fondos entre instituciones y los transitorios, que hablan de quienes estaban con permiso en 2011.
+NORMAS = {
+    "del DFL 44": {
+        "pdf": "dfl44.pdf", "titulo": "SUBSIDIO POR LICENCIA MÉDICA Y POR MATERNIDAD",
+        "articulos": ["1", "2", "3", "4", "5", "6", "7", "8", "8 bis", "10", "11", "12", "13", "14", "15", "16", "17", "18",
+                      "19", "20", "22", "25", "26"]},
+    "de la Ley 20.545": {
+        "pdf": "ley20545.pdf", "titulo": "PERMISO POSTNATAL PARENTAL Y SUBSIDIO MATERNAL", "articulos": ["3", "4", "5", "6", "7"]},
+}
+
+
+def revisar_version(portada: str, pdf: str) -> None:
+    """Ley Chile también ofrece textos antiguos: uno de ellos daría respuestas con reglas que ya no rigen."""
+    if not re.search(r"Versión:\s*Última Versión", portada):
+        raise SystemExit(f"{pdf} no es la última versión de la norma.")
+
+
+def tomar(articulos: list[dict], nombre: str) -> list[dict]:
+    norma = NORMAS[nombre]
+    por_numero = {a["articulo"]: a for a in articulos}
+    return [{"articulo": f"{n} {nombre}", "ubicacion": norma["titulo"], "norma": nombre,
+             "texto": re.sub(r"\s*INCISOS SUPRIMIDOS\.", "", por_numero[n]["texto"])} for n in norma["articulos"]]
+
+
+def leer() -> list[dict]:
+    from pypdf import PdfReader
+
+    salida = []
+    for nombre, norma in NORMAS.items():
+        paginas = [p.extract_text() for p in PdfReader(DATOS / norma["pdf"]).pages]
+        revisar_version(paginas[0], norma["pdf"])
+        # "NOTA:  1" y "NOTA 1.1:" son aclaraciones de los editores, como las "NOTA 1:" del Código.
+        lineas = [re.sub(r"^\s*NOTA\b[\s:\d.]*$", "NOTA", x) for x in renglones(paginas)]
+        salida += tomar(separar(lineas), nombre)
+    return salida
+
+
+@cache
+def otros_articulos() -> dict[str, dict]:
+    return {clave(a["articulo"]): a for a in json.loads(ARTICULOS.read_text())}
+
+
+@cache
+def indice() -> list[tuple[str, int, str]]:
+    """(clave del artículo, número de parte, texto)"""
+    return [(c, i, t) for c, a in otros_articulos().items() for i, t in enumerate(partes(a))]
+
+
+@cache
+def vectores() -> np.ndarray:
+    guardado = np.load(VECTORES)
+    if guardado["textos"].tolist() != [t for _, _, t in indice()]:
+        raise SystemExit("Los vectores no son de estos artículos: volvé a correr laboral.otras.")
+    return guardado["vectores"]
+
+
+def elegir_mejores(hallazgos: list[Hallazgo]) -> list[Hallazgo]:
+    """La mejor parte de cada artículo, si viene al caso."""
+    mejores: dict[str, Hallazgo] = {}
+    for h in sorted(hallazgos, key=lambda h: h.nota, reverse=True):
+        if h.nota >= NOTA_MINIMA:
+            mejores.setdefault(h.articulo, h)
+    return list(mejores.values())[:MAXIMO]
+
+
+def buscar_otras(pregunta: str, vector) -> list[Hallazgo]:
+    """Hasta dos artículos de otras normas. Ninguno si no vienen al caso, que es lo más común."""
+    from laboral.significado import LOTE_RERANKER, modelo_reranker
+
+    cercanos = [indice()[i] for i in np.argsort(-(vectores() @ vector))[:PARA_RERANKER]]
+    notas = modelo_reranker().predict([(pregunta, t) for _, _, t in cercanos], batch_size=LOTE_RERANKER)
+    return elegir_mejores([Hallazgo(c, i, float(n)) for (c, i, _), n in zip(cercanos, notas)])
+
+
+def sumar(leidos: list[dict], hallazgos: list[Hallazgo], codigo: dict[str, dict]) -> list[dict]:
+    """Los artículos del Código y después los de otras normas, con los que ellos nombran. No reemplazan a ninguno."""
+    todos = codigo | otros_articulos()
+    ajenos = [todos[h.articulo] for h in hallazgos]
+    fragmentos = [" ".join(agrupar_incisos(a)[h.parte]) for a, h in zip(ajenos, hallazgos)]
+    ya = {a["articulo"] for a in leidos}
+    return leidos + [a for a in con_remisiones(ajenos, fragmentos, todos) if a["articulo"] not in ya]
+
+
+def main() -> None:
+    from laboral.significado import crear_embeddings
+
+    ARTICULOS.write_text(json.dumps(leer(), ensure_ascii=False, indent=1))
+    textos = [t for _, _, t in indice()]
+    np.savez(VECTORES, textos=textos, vectores=crear_embeddings(textos).astype("float32"))
+    print(f"{len(otros_articulos())} artículos de otras normas en {len(textos)} partes")
+
+
+if __name__ == "__main__":
+    main()
