@@ -1,6 +1,7 @@
 """Baja los dictámenes de la Dirección del Trabajo desde 1995, y sus ordinarios desde 2014.
 
 Se eligen por fecha y tipo, nunca por las preguntas: bajar solo los que citan las preguntas inflaría la medición.
+Los ordinarios se midieron y no se usan en las respuestas: repiten casi todo lo que ya se lee (ver DECISIONES.md).
 Uso: uv run python -m laboral.dictamenes lista | bajar | bajar-ordinarios | leer
 """
 

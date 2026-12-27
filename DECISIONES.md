@@ -498,3 +498,21 @@ Se buscó por qué, de 88 preguntas de ajuste cuya respuesta oficial cita un dic
 - **Queda desde 2014.** Los textos viejos copian artículos que ya cambiaron: por la muerte de un hijo decían 7 días de permiso, y hoy son 10. El riesgo baja pero no desaparece: uno de 2016 también dice 7.
 - **Más lectura:** unas 4.000 letras de dictámenes por pregunta, contra 2.900. Sube algo el costo.
 - **Qué no se midió:** si las respuestas mejoran. Recibir el dictamen no asegura responder bien. El 69% del examen es de la versión anterior.
+
+### 2026-12-27. Los ordinarios: se bajaron y quedan fuera
+
+Los ordinarios son respuestas de la Dirección del Trabajo a casos concretos. Se bajaron los 7.519 desde 2014. Sirven 5.737: el resto no contesta la consulta, autoriza sistemas de asistencia, está repetido o no dice nada.
+
+Se midió gratis con las 205 preguntas de ajuste revisadas desde 2024.
+
+| Qué lee, además de los artículos | Recibe un dictamen citado, de 88 | Con apoyo claro a la respuesta oficial, de 205 |
+|---|---|---|
+| Tres dictámenes | 55 | 183 |
+| Cinco dictámenes | 58 | 183 |
+| Tres dictámenes y dos ordinarios | 55 | 187 |
+| Los tres mejores, mezclados | 46 | no se midió |
+
+- **Apoyo claro:** el modelo que reordena compara cada texto leído con la respuesta oficial y le pone más de 0,9. Es una señal indirecta: no dice si el asistente respondería bien.
+- **Casi engaña:** mirando solo los dictámenes, los ordinarios parecían sumar 22 preguntas. Al contar también los artículos del Código quedaron 4, porque muchos ordinarios copian esos mismos artículos.
+- **Por qué quedan fuera:** 4 de 205 no compensa alargar cada consulta ni el riesgo de tomar un caso particular como regla general.
+- **Mi pronóstico falló:** los había propuesto como la segunda mejora más útil.

@@ -20,6 +20,8 @@ Le preguntas con tus palabras y responde con el Código del Trabajo y los dictá
 
 Con 110 preguntas, el valor real estaría entre 60% y 77%. Corrigió un segundo modelo, de otra empresa, comparando con la respuesta oficial. El que redacta nunca la ve. El corrector también puede equivocarse.
 
+El examen es de la versión del 26 de diciembre de 2026. Después mejoró la búsqueda de dictámenes, y todavía no volví a medir las respuestas.
+
 La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado por la Dirección sale entre los cinco primeros, de 714 posibles:
 
 | Búsqueda | Entre los 5 primeros |
@@ -52,7 +54,8 @@ La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado
 
 - **La ley escrita no siempre es la que rige hoy.** El Código ya dice 40 horas semanales, pero la Ley 21.561 las baja de a poco y hoy son 42. El asistente respondía 40. Ahora calcula el tope según la fecha.
 - **Más cauteloso no es mejor.** Las primeras instrucciones casi no producían errores, pero dejaban incompletas 36 de cada 100 respuestas. Al soltarlas subieron las correctas y también los errores.
-- **Faltaban fuentes, no trucos.** Reescribir la pregunta en lenguaje legal no mejoró el resultado final. Sumar los dictámenes de 1995 a 2013 subió de 16 a 41, de 88, las preguntas en que recibe un dictamen citado por la oficial.
+- **Faltaban fuentes, no trucos.** Reescribir la pregunta en lenguaje legal no mejoró el resultado final. Sumar los dictámenes de 1995 a 2013 subió de 16 a 41, de 88, las preguntas en que recibe un dictamen citado por la oficial. Leer el texto completo de los que tienen un resumen vacío la subió a 55.
+- **Más fuentes tampoco siempre ayudan.** Bajé 7.519 respuestas oficiales más y las dejé fuera: repetían casi todo lo que el asistente ya leía.
 - **Una mejora puede traer un error nuevo.** Uno de los cinco errores del examen viene de un dictamen de 2004 que ya no vale.
 
 Cada decisión, con sus números y lo que salió mal, está en [DECISIONES.md](DECISIONES.md).
