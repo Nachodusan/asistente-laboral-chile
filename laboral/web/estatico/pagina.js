@@ -146,8 +146,10 @@ async function cargarPanel() {
   const final = p.busquedas.find((b) => b.nombre === ELEGIDA);
   const n = p.respuestas;
   $("#logro").textContent = `${n.correcta} de ${n.preguntas}`;
-  $("#notas").textContent = `De las demás, ${n.incompleta} quedaron incompletas, ${n.error} tenían algún error, en ${n.no_responde} dijo que no encontraba la respuesta y ${n.sin_corregir} quedaron sin nota.`;
-  $("#como").textContent = "Son preguntas reales que publica la Dirección del Trabajo, elegidas al azar entre las que revisó desde 2024.";
+  $("#notas").textContent = `De las demás, ${n.incompleta} quedaron incompletas, ${n.error} tenían algún error y en ${n.no_responde} dijo que no encontraba la respuesta.`;
+  const antes = p.respuestas_primer_examen;
+  $("#anterior").textContent = `Una versión anterior, con otro modelo y otras preguntas, había respondido bien ${antes.correcta} de ${antes.preguntas} el día antes. Los dos resultados no se pueden comparar directamente.`;
+  $("#como").textContent = "Son preguntas reales que publica la Dirección del Trabajo, revisadas por ella desde 2024.";
   $("#busqueda").textContent = `La búsqueda se midió aparte, con ${total} preguntas: en ${final.primeros_5} encontró un artículo citado por la Dirección entre los primeros cinco, de ${p.articulos} posibles. En ${final.primero} salió primero.`;
   $("#grafico").replaceChildren(...p.busquedas.map((b) => {
     const barra = crear("div", { className: "barra" });

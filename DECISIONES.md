@@ -622,3 +622,48 @@ Las mismas 100 preguntas de ajuste, leyendo los mismos artículos y dictámenes 
 - **El corrector:** en Qwen coincidió con GLM-5.3 en 80 de las 91 que los dos calificaron. Es algo menos estricto con los errores: 5 que GLM marcó como error son para él incompletas.
 - **¿Se favorece Opus?** Se leyeron los casos en que Qwen, Sonnet y Opus no coincidían y no se vio. Sí hay notas parejas que quedaron distintas: en la 60119 y la 72207, Sonnet y Opus dicen casi lo mismo y recibieron notas diferentes.
 - **No se compara con el examen:** es otra muestra, otro corrector y las fuentes de antes.
+
+### 2026-12-27. El asistente pasa a Claude Sonnet 5.6 y rinde un segundo examen
+
+**Por qué el cambio:** en la comparación empató en aciertos con Qwen4-Max, no tuvo errores y respondió más rápido. Cuesta cerca del triple: US$21 cada 1.000 respuestas en este examen.
+
+**El examen:** las 106 preguntas apartadas y revisadas desde 2024 que no entraron en el primero. Se corrió una sola vez, con el asistente guardado en `0e4777b`. Corrigió Claude Opus 5.6. Costó US$5,52, con un tope de US$10. No quedó anotada una predicción.
+
+| | Correcta | Incompleta | Con error | No respondió | Sin nota |
+|---|---|---|---|---|---|
+| Segundo examen, 106 | 58 (55%) | 37 (35%) | 7 (7%) | 4 (4%) | 0 |
+| Primer examen, 110 | 76 (69%) | 19 (17%) | 5 (5%) | 8 (7%) | 2 (2%) |
+
+- **Margen:** el valor real estaría entre 45% y 64% (95% de confianza).
+- **El resultado es más bajo, y no parece solo azar:** una diferencia así saldría por casualidad unas 3 veces de cada 100.
+
+**Qué puede explicar la baja**
+
+| Causa posible | Qué se sabe |
+|---|---|
+| Preguntas más difíciles | Sí, en parte. La respuesta oficial típica tiene 263 palabras contra 195, y las largas se aciertan menos. Con el mismo reparto de largos, el primer examen habría dado 63% |
+| Un corrector más estricto | No parece. Sobre las mismas 100 respuestas de Qwen, Opus dio 62 correctas y GLM 59 |
+| Encontrar menos el artículo | No parece. Leyó un artículo citado en 88 de 106, y antes en 94 de 110 |
+| El cambio de modelo o las fuentes nuevas | No se sabe. Haría falta que los dos modelos respondieran las mismas preguntas |
+
+**Qué falló**
+
+- **No se anima a concluir.** En 37 respuestas escribió "no encontré" alguna regla, y 24 de ellas quedaron incompletas. En 26 de las 37 incompletas había leído un artículo citado por la oficial.
+- **Una misma pregunta, cinco veces.** Cinco incompletas tratan del 75% de la cuota sindical en acuerdos anteriores a abril de 2017. El asistente explicó la regla de hoy y no la antigua. No se quitaron del resultado.
+- **Temas que están en otras normas:** baños y comedores (Decreto 594) y prevención de riesgos (Ley 16.744).
+
+| Error | Qué pasó |
+|---|---|
+| 60086 | Sala cuna: no vio la excepción cuando el enfermo es el hijo |
+| 60094 | Negó el pago de pasajes que la oficial reconoce |
+| 60260 | Sumó un descanso por el domingo que la oficial no reconoce |
+| 61042 | Dio 60 días para corregir la falta de quórum; la oficial dice que solo se corrige en el caso del plazo de un año |
+| 61126 | Dijo que se paga el 100% de la cuota aunque firmaran los dos sindicatos |
+| 72269 | Contestó "no" donde las partes sí pueden acordarlo |
+| 99752 | Dijo que no hay regla sobre cómo avisar, y está en el artículo 197 bis |
+
+**Lo que quedó mal planteado:** se cambió el modelo y se midió con preguntas distintas. Así no se puede separar el efecto de cada cosa. La comparación anterior, con las mismas 100 preguntas, sigue siendo la mejor evidencia sobre los modelos.
+
+**Qué se muestra:** el 55%, porque es el del asistente actual. El 69% queda al lado, con la aclaración.
+
+**Preguntas que quedan sin usar:** 179, todas revisadas antes de 2024. Desde 2024 ya no queda ninguna.

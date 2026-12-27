@@ -27,6 +27,14 @@
   }
  ],
  "respuestas": {
+  "preguntas": 106,
+  "correcta": 58,
+  "incompleta": 37,
+  "error": 7,
+  "no_responde": 4,
+  "sin_corregir": 0
+ },
+ "respuestas_primer_examen": {
   "preguntas": 110,
   "correcta": 76,
   "incompleta": 19,
