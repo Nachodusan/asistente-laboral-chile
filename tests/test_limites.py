@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from types import SimpleNamespace as Objeto
 
-import httpx
-import openai
+import anthropic
+import httpx2 as httpx
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -80,18 +80,18 @@ def test_al_dia_siguiente_vuelve_a_empezar(base):
 
 @pytest.fixture
 def pagina(base, monkeypatch):
-    """La página con un modelo simulado: no se llama a DeepInfra."""
+    """La página con un modelo simulado: no se llama a Claude."""
     estado = Objeto(falla=None, llamadas=0)
 
     def crear(**_):
         estado.llamadas += 1
         if estado.falla:
             raise estado.falla
-        return Objeto(choices=[Objeto(message=Objeto(content="Sí [art. 22]."), finish_reason="stop")],
-                      usage=Objeto(prompt_tokens=4000, completion_tokens=500))
-    simulado = Objeto(chat=Objeto(completions=Objeto(create=crear)))
+        return Objeto(content=[Objeto(type="text", text="Sí [art. 22].")], stop_reason="end_turn",
+                      usage=Objeto(input_tokens=4000, output_tokens=500))
+    simulado = Objeto(messages=Objeto(create=crear))
     simulado.with_options = lambda **_: simulado
-    monkeypatch.setattr(web, "cliente_deepinfra", lambda: simulado)
+    monkeypatch.setattr(web, "cliente", lambda: simulado)
     monkeypatch.setattr(web, "buscar_dictamenes", lambda *_: [])
     monkeypatch.setattr(web.otras, "buscar_otras", lambda *_: [])
     monkeypatch.setattr(web.otras, "otros_articulos", lambda: {})
@@ -121,10 +121,10 @@ def test_con_el_tope_de_gasto_no_llama_al_modelo_ni_descuenta(pagina, monkeypatc
 
 def test_si_falla_el_modelo_no_descuenta_la_consulta(pagina, base):
     pedido = httpx.Request("POST", "https://prueba")
-    pagina.falla = openai.APIStatusError("sin saldo", response=httpx.Response(402, request=pedido), body=None)
+    pagina.falla = anthropic.APIStatusError("sin saldo", response=httpx.Response(402, request=pedido), body=None)
     assert pagina.pedir().status_code == 503
     assert pagina.gasto() == (0, 0)
-    pagina.falla = openai.APITimeoutError(request=pedido)  # quizás se cobró: queda apartado
+    pagina.falla = anthropic.APITimeoutError(request=pedido)  # quizás se cobró: queda apartado
     assert pagina.pedir().status_code == 503
     assert pagina.gasto()[0] > 0
     assert base.execute("SELECT cantidad FROM prueba_limites.uso_personas").fetchone()[0] == 0

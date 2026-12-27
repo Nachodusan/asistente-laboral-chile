@@ -9,11 +9,13 @@ from dataclasses import dataclass
 
 from asistente.embeddings import cliente_deepinfra
 from laboral.articulos import clave
+from laboral.claude import cliente as cliente_claude
+from laboral.claude import texto_de
 from laboral.vigencia import vigencia
 
-MODELO = "Qwen/Qwen4-Max"
+MODELO = "claude-sonnet-5-6"
 NO_ESTA = "NO_ESTA"
-MAX_SALIDA = 3000
+MAX_SALIDA = 4000  # en Claude incluye lo que razona antes de escribir
 CITA = re.compile(r"\s*[\[【(]\s*(?:art(?:[íi]culos?|s?\.)?\s*)([^\]】)]+)[\]】)]", re.I)
 
 CITA_DICTAMEN = re.compile(r"\s*[\[【(]\s*(?:dict(?:[áa]men(?:es)?|s?\.)?|ord\.?)\s*(?:n[°º.]*\s*)?([\d./,;y\s]+)[\]】)]", re.I)
@@ -129,11 +131,21 @@ def revisar(crudo: str, articulos: list[dict], dictamenes: list[dict] = []) -> s
     return texto if NO_ESTA not in crudo and "[[" in texto else None
 
 
+def pedido_claude(modelo: str, pregunta: str, articulos: list[dict], dictamenes: list[dict], maximo: int = MAX_SALIDA) -> dict:
+    sistema, usuario = armar_mensajes(pregunta, articulos, dictamenes)
+    return {"model": modelo, "system": sistema["content"], "messages": [usuario], "max_tokens": maximo, "output_config": {"effort": "low"}}
+
+
 def redactar(pregunta: str, articulos: list[dict], modelo: str = MODELO, esfuerzo: str = "low",
-             dictamenes: list[dict] = [], cliente=None) -> Respuesta:
+             dictamenes: list[dict] = [], cliente=None, maximo: int = MAX_SALIDA) -> Respuesta:
+    """Con Claude o, para repetir las comparaciones viejas, con un modelo de DeepInfra."""
     inicio = time.perf_counter()
+    if modelo.startswith("claude-"):
+        r = (cliente or cliente_claude()).messages.create(**pedido_claude(modelo, pregunta, articulos, dictamenes, maximo))
+        texto = revisar(texto_de(r), articulos, dictamenes) if r.stop_reason == "end_turn" else None
+        return Respuesta(texto, time.perf_counter() - inicio, r.usage.input_tokens, r.usage.output_tokens)
     r = (cliente or cliente_deepinfra()).chat.completions.create(
-        model=modelo, messages=armar_mensajes(pregunta, articulos, dictamenes), temperature=0, max_tokens=MAX_SALIDA,
+        model=modelo, messages=armar_mensajes(pregunta, articulos, dictamenes), temperature=0, max_tokens=maximo,
         reasoning_effort=esfuerzo)
     texto = revisar(r.choices[0].message.content or "", articulos, dictamenes) if r.choices[0].finish_reason == "stop" else None
     return Respuesta(texto, time.perf_counter() - inicio, r.usage.prompt_tokens, r.usage.completion_tokens)

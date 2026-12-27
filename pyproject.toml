@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Asistente que responde preguntas sobre los manuales de Ruta Sur"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.25.0",
     "fastapi>=0.168.4",
     "httpx>=0.29.0",
     "numpy>=2.5.5",
@@ -22,9 +23,6 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [dependency-groups]
-comparar = [
-    "anthropic>=2.25.0",
-]
 dev = [
     "pytest>=9.2.0",
 ]

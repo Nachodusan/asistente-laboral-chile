@@ -12,6 +12,8 @@ import secrets
 from decimal import Decimal
 
 from asistente.base import conectar
+from laboral.claude import PRECIOS
+from laboral.responder import MODELO
 
 HOY = "(now() AT TIME ZONE 'America/Santiago')::date"
 TABLAS = """
@@ -20,9 +22,8 @@ CREATE TABLE IF NOT EXISTS uso_personas (
     dia date, persona text, tipo text, cantidad int NOT NULL, PRIMARY KEY (dia, persona, tipo));
 CREATE TABLE IF NOT EXISTS uso_gasto (dia date PRIMARY KEY, dolares numeric NOT NULL, respuestas int NOT NULL)"""
 
-# Dólares por token de Qwen/Qwen4-Max en DeepInfra. Si se cambia de modelo, hay que cambiarlos.
-PRECIO_ENTRADA, PRECIO_SALIDA = Decimal("0.000001413"), Decimal("0.00000424")
-LETRAS_POR_TOKEN = 2.5  # en español son más de 3: a propósito calcula de más
+PRECIO_ENTRADA, PRECIO_SALIDA = (Decimal(str(p)) for p in PRECIOS[MODELO])  # dólares por token
+LETRAS_POR_TOKEN = 2  # en español son más: a propósito calcula de más
 
 
 def tope(tipo: str) -> int:

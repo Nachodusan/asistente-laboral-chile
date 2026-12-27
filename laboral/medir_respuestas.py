@@ -1,4 +1,6 @@
-"""Compara las respuestas redactadas con las de la Dirección del Trabajo.
+"""Compara las respuestas redactadas con las de la Dirección del Trabajo, con modelos de DeepInfra.
+
+Es la medición del primer examen. La de Claude está en laboral.comparar y laboral.examen.
 
 Un segundo modelo, de otra empresa, corrige leyendo la ley y la respuesta oficial. El que redacta nunca ve la oficial.
 Solo preguntas revisadas desde 2024, porque las oficiales más viejas pueden estar desactualizadas.
@@ -23,10 +25,11 @@ from laboral.bajar import DATOS, SEMILLA
 from laboral.criterios import buscar_dictamenes
 from laboral.otras import buscar_otras, sumar
 from laboral.partes import agrupar_incisos
-from laboral.responder import MODELO, armar_mensajes, aviso, con_remisiones, redactar
+from laboral.responder import armar_mensajes, aviso, con_remisiones, redactar
 from laboral.separar import SEPARACION
 from laboral.significado import crear_embeddings
 
+MODELO = "Qwen/Qwen4-Max"
 CORRECTOR = "zai-org/GLM-5.3"
 A_MEDIAS = DATOS / "respuestas_a_medias"
 PREGUNTAS_EXAMEN = 110  # las que alcanzan con el saldo; fijado antes de ver ninguna

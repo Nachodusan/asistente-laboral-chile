@@ -3,7 +3,9 @@ from types import SimpleNamespace as Objeto
 import pytest
 
 from laboral import comparar
-from laboral.comparar import Caja, SinPresupuesto, corregir, redactar
+from laboral.claude import Caja, SinPresupuesto
+from laboral.comparar import corregir
+from laboral.comparar import redactar_en_caja as redactar
 
 ARTICULOS = [{"articulo": "67", "texto": "Quince días hábiles.", "ubicacion": "FERIADO"}]
 

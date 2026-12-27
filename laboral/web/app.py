@@ -12,18 +12,18 @@ from functools import cache
 from pathlib import Path
 from threading import Lock
 
-import openai
+import anthropic
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from asistente.base import conectar
-from asistente.embeddings import cliente_deepinfra
 from laboral import criterios, limites, otras
 from laboral.articulos import clave
 from laboral.bajar import DATOS
 from laboral.buscador import Hallazgo, buscar
+from laboral.claude import cliente
 from laboral.criterios import buscar_dictamenes
 from laboral.partes import agrupar_incisos
 from laboral.responder import MAX_SALIDA, armar_mensajes, con_remisiones, redactar
@@ -33,6 +33,7 @@ ESTATICO = Path(__file__).parent / "estatico"
 RAIZ = Path(__file__).parents[1]
 # Con temas ajenos ("receta de pan") la mejor nota da menos de 0,01. Es bajo a propósito: decide el modelo, no este límite.
 NOTA_MINIMA = 0.01
+SIN_CLAVE = (TypeError, anthropic.CredentialsError)  # lo que lanza la librería si no hay sesión ni clave
 registro = logging.getLogger("uvicorn.error")
 turno = Lock()  # los modelos atienden de a una pregunta
 
@@ -117,8 +118,8 @@ def redactar_con_tope(pregunta: str, leidos: list[dict]):
     dia = limites.apartar(maximo)
     try:
         # Sin reintentos: cada uno se cobraría aparte.
-        r = redactar(pregunta, leidos, dictamenes=dictamenes, cliente=cliente_deepinfra().with_options(timeout=60, max_retries=0))
-    except (openai.APIStatusError, RuntimeError) as error:
+        r = redactar(pregunta, leidos, dictamenes=dictamenes, cliente=cliente().with_options(timeout=60, max_retries=0))
+    except (anthropic.APIStatusError, *SIN_CLAVE) as error:
         # Si la rechazaron (sin saldo, sin clave) no se cobra. Si falló a medias, quizás sí: lo apartado queda como gastado.
         if getattr(error, "status_code", 400) < 500:
             limites.ajustar(dia, maximo, limites.costo(0, 0))
@@ -142,9 +143,9 @@ def redactar_respuesta(p: PedidoDeRespuesta, pedido: Request) -> dict:
         limites.devolver(persona, "redactar")
         registro.warning("se llegó al tope de gasto del día")
         raise HTTPException(429, "Por hoy se acabaron las respuestas escritas para todos. Vuelven mañana. La búsqueda sigue funcionando.") from None
-    except (openai.OpenAIError, RuntimeError) as error:
+    except (anthropic.AnthropicError, *SIN_CLAVE) as error:
         limites.devolver(persona, "redactar")
-        registro.warning("DeepInfra no disponible: %s", type(error).__name__)
+        registro.warning("Claude no disponible: %s", type(error).__name__)
         raise HTTPException(503, "Ahora no se pueden redactar respuestas") from None
     registro.info("respuesta: %.1f s, %d + %d tokens", r.segundos, r.tokens_entrada, r.tokens_salida)
     citados = dict.fromkeys(re.findall(r"\[\[(\w+)\]\]", r.texto or ""))

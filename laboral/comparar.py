@@ -5,27 +5,25 @@ las normas que se sumaron después.
 Todas las respuestas las corrige el mismo modelo, sin decirle cuál escribió cada una. También vuelve a corregir las que
 Qwen4-Max ya había escrito, porque una nota de otro corrector no se puede comparar.
 Guarda cada resultado apenas llega: al repetir el comando sigue donde quedó.
-Uso: uv run --group local --group comparar python -m laboral.comparar [--contar] [--tope=15] [--cantidad=100]
+Uso: uv run --group local python -m laboral.comparar [--contar] [--tope=15] [--cantidad=100]
 """
 
 import json
 import random
 import sys
 import threading
-import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from functools import cache
+from types import SimpleNamespace
 
 from laboral.articulos import clave
 from laboral.bajar import DATOS, SEMILLA
+from laboral.claude import PRECIOS, Caja, cliente, texto_de
 from laboral.criterios import numero, sin_repetidos
 from laboral.medir_respuestas import NOTAS, PROMPT, fragmentos_elegidos
-from laboral.responder import Respuesta, armar_mensajes, aviso, con_remisiones, revisar
+from laboral.responder import Respuesta, aviso, con_remisiones, pedido_claude, redactar
 from laboral.separar import SEPARACION
 
-# Dólares por token de entrada y de salida. Precios de Anthropic, diciembre de 2026.
-PRECIOS = {"claude-haiku-5-5": (0.10e-6, 0.50e-6), "claude-sonnet-5-6": (2e-6, 10e-6), "claude-opus-5-6": (4e-6, 20e-6)}
 CORRECTOR = "claude-opus-5-6"
 ACTUAL = "Qwen4-Max"
 MAX_TOKENS = 8000  # incluye lo que el modelo razona
@@ -35,76 +33,30 @@ ESQUEMA = {"type": "object", "properties": {"motivo": {"type": "string"}, "nota"
            "required": ["motivo", "nota"], "additionalProperties": False}
 
 
-class SinPresupuesto(Exception):
-    pass
+def redactar_en_caja(caja: Caja, modelo: str, pregunta: str, articulos: list[dict], dictamenes: list[dict],
+                     maximo: int = MAX_TOKENS) -> tuple[Respuesta, float]:
+    p, gasto = pedido_claude(modelo, pregunta, articulos, dictamenes, maximo), []
+
+    def crear(**pedido):
+        r, dolares = caja.pedir(modelo, len(p["system"]) + len(p["messages"][0]["content"]), lambda: cliente().messages.create(**pedido), maximo)
+        gasto.append(dolares)
+        return r
+    r = redactar(pregunta, articulos, modelo, dictamenes=dictamenes, cliente=SimpleNamespace(messages=SimpleNamespace(create=crear)), maximo=maximo)
+    return r, sum(gasto)
 
 
-class Caja:
-    """Aparta lo máximo que puede costar un pedido antes de hacerlo, y después anota lo real."""
-
-    def __init__(self, tope: float, gastado: float = 0):
-        self.tope, self.gastado, self.apartado, self.llave = tope, gastado, 0.0, threading.Lock()
-
-    def pedir(self, modelo: str, letras: int, llamar):
-        entrada, salida = PRECIOS[modelo]
-        maximo = letras / 2 * entrada * 1.25 + MAX_TOKENS * salida  # el español usa más de dos letras por token
-        with self.llave:
-            if self.gastado + self.apartado + maximo > self.tope:
-                raise SinPresupuesto
-            self.apartado += maximo
-        real = maximo  # si falla sin decir cuánto usó, se cuenta lo máximo
-        try:
-            r = llamar()
-            real = costo(modelo, r.usage)
-            return r, real
-        finally:
-            with self.llave:
-                self.apartado -= maximo
-                self.gastado += real
-
-
-def costo(modelo: str, uso) -> float:
-    entrada, salida = PRECIOS[modelo]
-    leido = (uso.cache_read_input_tokens or 0) * entrada * 0.1  # de más: en Opus y Sonnet cuesta la mitad de esto
-    return (uso.input_tokens + (uso.cache_creation_input_tokens or 0) * 1.25) * entrada + leido + uso.output_tokens * salida
-
-
-@cache
-def cliente():
-    import anthropic
-
-    return anthropic.Anthropic()  # usa la sesión de `ant auth login`
-
-
-def texto_de(r) -> str:
-    return "".join(b.text for b in r.content if b.type == "text")
-
-
-def pedido(modelo: str, pregunta: str, articulos: list[dict], dictamenes: list[dict]) -> dict:
-    sistema, usuario = armar_mensajes(pregunta, articulos, dictamenes)
-    return {"model": modelo, "system": sistema["content"], "messages": [usuario]}
-
-
-def redactar(caja: Caja, modelo: str, pregunta: str, articulos: list[dict], dictamenes: list[dict]) -> tuple[Respuesta, float]:
-    p, inicio = pedido(modelo, pregunta, articulos, dictamenes), time.perf_counter()
-    r, dolares = caja.pedir(modelo, len(p["system"]) + len(p["messages"][0]["content"]), lambda: cliente().messages.create(
-        **p, max_tokens=MAX_TOKENS, output_config={"effort": "low"}))  # el mismo esfuerzo que usa Qwen
-    texto = revisar(texto_de(r), articulos, dictamenes) if r.stop_reason == "end_turn" else None
-    return Respuesta(texto, time.perf_counter() - inicio, r.usage.input_tokens, r.usage.output_tokens), dolares
-
-
-def pedido_corregir(pregunta: dict, articulos: list[dict], dictamenes: list[dict], respuesta: str) -> dict:
+def pedido_corregir(pregunta: dict, articulos: list[dict], dictamenes: list[dict], respuesta: str, guardar: bool = True) -> dict:
     ley = "\n\n".join(f"Artículo {a['articulo']}: {a['texto']}\n{aviso(a)}" for a in articulos)
     ley += "".join(f"\n\nDictamen {d['numero']} de {d['fecha']}: {d['resumen']}" for d in dictamenes)
     comun = f"<ley>\n{ley}\n</ley>\n\n<pregunta>{pregunta['pregunta']}</pregunta>\n\n<oficial>{pregunta['respuesta']}</oficial>"
-    # Lo común a las respuestas de una pregunta se guarda en caché: releerlo cuesta mucho menos.
+    # Si se corrigen varias respuestas de una pregunta, lo común se guarda en caché: releerlo cuesta mucho menos.
     return {"model": CORRECTOR, "system": PROMPT, "messages": [{"role": "user", "content": [
-        {"type": "text", "text": comun, "cache_control": {"type": "ephemeral"}},
+        {"type": "text", "text": comun} | ({"cache_control": {"type": "ephemeral"}} if guardar else {}),
         {"type": "text", "text": f"<asistente>{respuesta}</asistente>"}]}]}
 
 
-def corregir(caja: Caja, pregunta: dict, articulos: list[dict], dictamenes: list[dict], respuesta: str) -> tuple[dict, float]:
-    p, total = pedido_corregir(pregunta, articulos, dictamenes, respuesta), 0.0
+def corregir(caja: Caja, pregunta: dict, articulos: list[dict], dictamenes: list[dict], respuesta: str, guardar: bool = True) -> tuple[dict, float]:
+    p, total = pedido_corregir(pregunta, articulos, dictamenes, respuesta, guardar), 0.0
     letras = len(p["system"]) + sum(len(b["text"]) for b in p["messages"][0]["content"])
     for _ in range(2):
         r, dolares = caja.pedir(CORRECTOR, letras, lambda: cliente().messages.create(
@@ -134,12 +86,16 @@ def lo_que_leyo(preguntas: list[dict], viejas: dict[str, dict]) -> dict[str, tup
             for n in (p["numero"] for p in preguntas)}
 
 
+def sin_salida(pedido: dict) -> dict:
+    return {k: v for k, v in pedido.items() if k in ("model", "system", "messages")}
+
+
 def contar(preguntas: list[dict], leido: dict) -> None:
     """Cuenta los tokens de verdad, que es gratis, y calcula lo que costaría."""
     def uno(tarea):
         p, m = tarea
         a, d = leido[p["numero"]]
-        return m, cliente().messages.count_tokens(**(pedido(m, p["pregunta"], a, d) if m != "corregir" else
+        return m, cliente().messages.count_tokens(**(sin_salida(pedido_claude(m, p["pregunta"], a, d)) if m != "corregir" else
                                                      pedido_corregir(p, a, d, "x" * 600))).input_tokens
     muestra = preguntas[:20]
     with ThreadPoolExecutor(8) as pool:
@@ -180,7 +136,7 @@ def main() -> None:
                 r, gasto = Respuesta(viejas[n]["respuesta"], viejas[n]["segundos"], viejas[n]["entrada"], viejas[n]["salida"]), 0.0
                 propio = viejas[n]["entrada"] * 1.413e-6 + viejas[n]["salida"] * 4.24e-6
             else:
-                r, gasto = redactar(caja, modelo, p["pregunta"], articulos, dictamenes)
+                r, gasto = redactar_en_caja(caja, modelo, p["pregunta"], articulos, dictamenes)
                 propio = gasto
             nota, corregido = corregir(caja, p, articulos, dictamenes, r.texto) if r.texto else ({"nota": "no_responde", "motivo": ""}, 0.0)
             with guardar:
