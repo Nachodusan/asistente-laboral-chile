@@ -27,7 +27,6 @@ from laboral.otras import buscar_otras, sumar
 from laboral.partes import agrupar_incisos
 from laboral.responder import armar_mensajes, aviso, con_remisiones, redactar
 from laboral.separar import SEPARACION
-from laboral.significado import crear_embeddings
 
 MODELO = "Qwen/Qwen4-Max"
 CORRECTOR = "zai-org/GLM-5.3"
@@ -65,6 +64,8 @@ def corregir(pregunta: dict, articulos: list[dict], respuesta: str, dictamenes: 
 
 def fragmentos_elegidos(preguntas: list[dict], primeros: dict, todos: dict) -> dict[str, list[str]]:
     """La parte de cada artículo más parecida a la pregunta, que es la que se usa para sumar los artículos que nombra."""
+    from laboral.significado import crear_embeddings  # carga los modelos: solo si se va a medir
+
     fragmentos = {c: [" ".join(g) for g in agrupar_incisos(todos[c])] for p in preguntas for c in primeros[p["numero"]]}
     llaves = [(c, i) for c, fs in fragmentos.items() for i in range(len(fs))]
     vectores = dict(zip(llaves, crear_embeddings([fragmentos[c][i] for c, i in llaves], lote=32).astype("float32")))
@@ -77,6 +78,8 @@ def lo_que_lee(preguntas: list[dict], primeros: dict, con_dictamenes: bool = Tru
     """Los artículos y los dictámenes que recibe el modelo para cada pregunta, por número de pregunta."""
     todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
     elegidos = fragmentos_elegidos(preguntas, primeros, todos)
+    from laboral.significado import crear_embeddings
+
     consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
     salida = {}
     for p, consulta in zip(preguntas, consultas):
