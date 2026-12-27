@@ -9,7 +9,7 @@ import re
 import sys
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -21,6 +21,8 @@ ORDINARIOS_DESDE = "2014"
 TEXTO_DESDE = "2014"  # los textos más viejos copian artículos que ya cambiaron
 ANUNCIA = re.compile(r"^\W*(?:\d\W+)?(?:fija|absuelve|sistematiza|establece|atiende|informa|se pronuncia|emite|responde|da respuesta|"
                      r"imparte|precisa|actualiza|refunde|determina|analiza|interpreta|delimita|define|sentido y alcance|doctrina|ley)\b", re.I)
+NO_CONTESTA = re.compile(r"carece de (?:competencia|facultad|atribuci)|(?:debe|corresponde) abstenerse|no (?:es|resulta) competente|incompeten", re.I)
+SISTEMA_ASISTENCIA = re.compile(r"(?:sistema|registro) (?:especial )?de (?:registro y )?(?:control de )?asistencia", re.I)
 NORMATIVA = f"{SITIO}/legislacion/1624"
 CARPETA = DATOS / "dictamenes"
 CARPETA_ORDINARIOS = DATOS / "ordinarios"
@@ -79,12 +81,26 @@ def leer_dictamen(pagina: str) -> dict:
             "texto": cuerpo(pagina) if fecha >= TEXTO_DESDE and solo_anuncia(resumen) else ""}
 
 
+def sirve(ficha: dict) -> bool:
+    """Descarta los ordinarios que no explican la ley: los que no contestan y los permisos a sistemas de asistencia."""
+    return not (NO_CONTESTA.search(ficha["resumen"]) or SISTEMA_ASISTENCIA.search(ficha["materias"]))
+
+
+def leer_archivo(archivo: Path) -> dict:
+    return {"id": archivo.stem, **leer_dictamen(archivo.read_text()), "enlace": f"{NORMATIVA}/w3-article-{archivo.stem}.html"}
+
+
 def leer() -> None:
-    fichas = [{"id": f.stem, **leer_dictamen(f.read_text()), "enlace": f"{NORMATIVA}/w3-article-{f.stem}.html"}
-              for f in sorted(CARPETA.glob("*.html"))]
-    (DATOS / "dictamenes.json").write_text(json.dumps(fichas, ensure_ascii=False, indent=1))
-    sin = {c: [f["id"] for f in fichas if not f[c]] for c in ("titulo", "fecha", "materias", "resumen")}
-    print(f"{len(fichas)} dictámenes. Sin dato: { {c: (len(v), v[:5]) for c, v in sin.items()} }")
+    for tipo, carpeta in (("dictamen", CARPETA), ("ordinario", CARPETA_ORDINARIOS)):
+        with ProcessPoolExecutor(4) as pool:
+            todas = [{"tipo": tipo, **f} for f in pool.map(leer_archivo, sorted(carpeta.glob("*.html")), chunksize=50)]
+        fichas = [f for f in todas if tipo == "dictamen" or sirve(f)]
+        if tipo == "ordinario":  # su resumen suele nombrar a quien consultó: si solo anuncia, bastan las materias
+            fichas = [{**f, "resumen": f["materias"]} if solo_anuncia(f["resumen"]) else f for f in fichas]
+        (DATOS / f"{carpeta.name}.json").write_text(json.dumps(fichas, ensure_ascii=False, indent=1))
+        sin = {c: [f["id"] for f in fichas if not f[c]] for c in ("titulo", "fecha", "materias", "resumen")}
+        print(f"{carpeta.name}: {len(todas)} leídos, {len(fichas)} sirven, {sum(bool(f['texto']) for f in fichas)} con texto. "
+              f"Sin dato: { {c: (len(v), v[:5]) for c, v in sin.items()} }")
 
 
 def pedir(web: httpx.Client, direccion: str) -> str:
