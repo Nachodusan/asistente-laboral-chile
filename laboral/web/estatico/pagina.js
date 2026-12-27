@@ -84,7 +84,7 @@ function mostrar(r) {
        crear("div", {}, ...tarjetas)]
     : [crear("div", { className: "sin-respuesta" },
          crear("h2", { textContent: "No encontramos un artículo que responda eso" }),
-         crear("p", { className: "nota", textContent: "Prueba con más detalles, o con otras palabras. Aquí están el Código del Trabajo de Chile y las reglas del subsidio por licencia y maternidad." })),
+         crear("p", { className: "nota", textContent: "Prueba con más detalles, o con otras palabras. Aquí están el Código del Trabajo de Chile y las leyes sobre licencias, postnatal y seguro de cesantía." })),
        crear("details", {}, crear("summary", { textContent: "Ver igual los más parecidos" }), ...tarjetas)]));
 }
 

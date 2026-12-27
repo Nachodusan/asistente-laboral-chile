@@ -1,6 +1,6 @@
 # Asistente de ley laboral chilena
 
-Le preguntas con tus palabras y responde con el Código del Trabajo, las reglas del subsidio por licencia y maternidad y los dictámenes de la Dirección del Trabajo, citando de dónde sacó cada cosa.
+Le preguntas con tus palabras y responde con el Código del Trabajo, las leyes sobre licencias, postnatal y seguro de cesantía, y los dictámenes de la Dirección del Trabajo, citando de dónde sacó cada cosa.
 
 **En el examen final respondió bien 76 de 110 preguntas reales (69%).** Son preguntas que publica la Dirección del Trabajo, apartadas y no usadas para ajustar nada. El examen se corrió una sola vez.
 
@@ -20,7 +20,7 @@ Le preguntas con tus palabras y responde con el Código del Trabajo, las reglas 
 
 Con 110 preguntas, el valor real estaría entre 60% y 77%. Corrigió un segundo modelo, de otra empresa, comparando con la respuesta oficial. El que redacta nunca la ve. El corrector también puede equivocarse.
 
-El examen es de la versión del 26 de diciembre de 2026. Después mejoró la búsqueda de dictámenes y se sumaron dos normas sobre licencias y postnatal, y todavía no volví a medir las respuestas.
+El examen es de la versión del 26 de diciembre de 2026. Después mejoró la búsqueda de dictámenes y se sumaron tres normas sobre licencias, postnatal y seguro de cesantía, y todavía no volví a medir las respuestas.
 
 La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado por la Dirección sale entre los cinco primeros, de 714 posibles:
 
@@ -37,7 +37,7 @@ La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado
 
 1. **Busca** en el Código por palabras y por significado, y junta las dos listas.
 2. **Reordena** los 20 mejores artículos con un segundo modelo y se queda con cinco.
-3. **Suma** hasta tres artículos que esos nombran, donde suelen estar las excepciones, hasta tres dictámenes y, si vienen al caso, hasta dos artículos del DFL 44 o de la Ley 20.545.
+3. **Suma** hasta tres artículos que esos nombran, donde suelen estar las excepciones, hasta tres dictámenes y, si vienen al caso, hasta tres artículos del DFL 44, la Ley 20.545 o la Ley 19.728.
 4. **Redacta** con un modelo de lenguaje que solo puede usar esos textos.
 5. **Revisa las citas:** borra las que apuntan a algo que el modelo no leyó. Si no queda ninguna, no muestra la respuesta.
 
@@ -62,7 +62,7 @@ Cada decisión, con sus números y lo que salió mal, está en [DECISIONES.md](D
 
 ## Dónde falla
 
-- Cuando la respuesta está en otra ley o en un reglamento: solo lee el Código, los dictámenes y dos normas sobre licencias y postnatal. Falta, por ejemplo, el seguro de cesantía.
+- Cuando la respuesta está en otra ley o en un reglamento: solo lee el Código, los dictámenes y tres normas sobre licencias, postnatal y seguro de cesantía. Falta, por ejemplo, el estatuto de los profesores.
 - Cuando sale de una regla muy general, que no nombra el tema de la pregunta.
 - Con dictámenes antiguos que la ley o un criterio posterior dejaron atrás.
 - Sin placa de video tarda unos 26 segundos por pregunta. Por eso, y porque falta confirmar el permiso para mostrar el texto de Ley Chile, todavía no hay un enlace público.
@@ -77,7 +77,7 @@ Cada decisión, con sus números y lo que salió mal, está en [DECISIONES.md](D
 
 Hace falta [uv](https://docs.astral.sh/uv/), Docker, una clave de DeepInfra y unos 5 GB para los modelos.
 
-Los textos de la ley y de la Dirección del Trabajo **no están en este repositorio**: hay que bajarlos de sus sitios. El PDF del Código se baja a mano desde [Ley Chile](https://www.leychile.cl) y se guarda en `laboral/datos/codigo_leychile.pdf`. Igual con el DFL 44 de 1978 del Ministerio del Trabajo (`dfl44.pdf`) y la Ley 20.545 (`ley20545.pdf`), en su última versión.
+Los textos de la ley y de la Dirección del Trabajo **no están en este repositorio**: hay que bajarlos de sus sitios. El PDF del Código se baja a mano desde [Ley Chile](https://www.leychile.cl) y se guarda en `laboral/datos/codigo_leychile.pdf`. Igual con el DFL 44 de 1978 del Ministerio del Trabajo (`dfl44.pdf`), la Ley 20.545 (`ley20545.pdf`) y la Ley 19.728 (`ley19728.pdf`), en su última versión.
 
 ```bash
 cp .env.example .env                                         # y completar la clave
@@ -88,7 +88,7 @@ uv run python -m laboral.dictamenes bajar                    # cerca de una hora
 uv run python -m laboral.dictamenes leer
 uv run --group local python -m laboral.vectores partes
 uv run --group local python -m laboral.criterios
-uv run --with pypdf --group local python -m laboral.otras     # subsidio por licencia y postnatal
+uv run --with pypdf --group local python -m laboral.otras     # licencias, postnatal y cesantía
 uv run --group local python -m laboral.buscador              # carga la ley en la base
 uv run --group local uvicorn laboral.web.app:app --port 8011
 ```

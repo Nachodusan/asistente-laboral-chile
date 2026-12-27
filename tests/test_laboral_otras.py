@@ -2,7 +2,8 @@ import pytest
 
 from laboral.articulos import clave
 from laboral.buscador import Hallazgo
-from laboral.otras import elegir_mejores, revisar_version
+from laboral import otras
+from laboral.otras import con_tablas, elegir_mejores, revisar_version
 from laboral.responder import armar_mensajes, con_remisiones, ordenar_citas
 
 DFL = [{"articulo": f"{n} del DFL 44", "norma": "del DFL 44", "ubicacion": "SUBSIDIO", "texto": "Texto."} for n in ("4", "8", "8 bis")]
@@ -26,13 +27,13 @@ def test_el_dfl_nombra_sus_articulos_y_los_del_codigo():
     assert nombres(con_remisiones([DFL[1]], [fragmento], TODOS)) == ["8 del DFL 44", "4 del DFL 44", "197 bis"]
     assert nombres(con_remisiones([DFL[2]], ["el inciso segundo del artículo anterior"], TODOS)) == ["8 bis del DFL 44", "8 del DFL 44"]
     assert nombres(con_remisiones([CODIGO[2]], ["según el artículo 8"], TODOS)) == ["197 bis", "8"]
-    ajeno = "Agrégase el artículo 152 bis al decreto con fuerza de ley N° 1, sobre el artículo 197 bis"
+    ajeno = "Agrégase el artículo 152 bis al decreto con fuerza de ley N° 1, según el artículo 197 bis del Código del Trabajo"
     assert nombres(con_remisiones([DFL[1]], [ajeno], TODOS | {"152": CODIGO[0]})) == ["8 del DFL 44", "197 bis"]
 
 
 def test_solo_suma_lo_que_viene_al_caso():
-    notas = [Hallazgo("a", 0, 0.5), Hallazgo("a", 1, 0.9), Hallazgo("b", 0, 0.6), Hallazgo("c", 0, 0.4), Hallazgo("d", 0, 0.1)]
-    assert elegir_mejores(notas) == [Hallazgo("a", 1, 0.9), Hallazgo("b", 0, 0.6)]
+    notas = [Hallazgo("a", 0, 0.5), Hallazgo("a", 1, 0.9), Hallazgo("b", 0, 0.6), Hallazgo("c", 0, 0.4), Hallazgo("d", 0, 0.35), Hallazgo("e", 0, 0.1)]
+    assert elegir_mejores(notas) == [Hallazgo("a", 1, 0.9), Hallazgo("b", 0, 0.6), Hallazgo("c", 0, 0.4)]
     assert elegir_mejores(notas[-1:]) == []
 
 
@@ -45,3 +46,17 @@ def test_no_acepta_una_version_antigua():
     revisar_version("Ley 20545\nVersión: Última Versión De : 22-ENE-2016", "x.pdf")
     with pytest.raises(SystemExit):
         revisar_version("Tipo Version :Texto Original De : 14-05-2001\nFin Vigencia :02-09-2008", "x.pdf")
+
+
+def test_el_seguro_solo_si_preguntan_por_el(monkeypatch):
+    monkeypatch.setattr(otras, "otros_articulos", lambda: {"13": {"norma": "de la Ley 19.728"}, "8": {"norma": "del DFL 44"}})
+    assert otras.viene_al_caso("13", "¿Me descuentan el seguro de cesantía?")
+    assert otras.viene_al_caso("13", "Me quedé sin trabajo, ¿me pagan algo?")
+    assert not otras.viene_al_caso("13", "¿Cuáles son las causales de despido?")
+    assert otras.viene_al_caso("8", "¿Cuáles son las causales de despido?")
+
+
+def test_las_tablas_van_en_su_lugar_o_no_carga():
+    assert con_tablas("Según la tabla:\n.\nEl último mes.", ["Primer mes, 70%."]) == "Según la tabla:\nPrimer mes, 70%.\nEl último mes."
+    with pytest.raises(SystemExit):
+        con_tablas("Ya no hay tabla.", ["Primer mes, 70%."])

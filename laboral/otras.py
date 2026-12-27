@@ -1,4 +1,4 @@
-"""Artículos de otras normas que completan el Código: cálculo del subsidio por licencia y permiso postnatal.
+"""Artículos de otras normas que completan el Código: subsidio por licencia, permiso postnatal y seguro de cesantía.
 
 Se buscan aparte y se suman a los artículos del Código. En la misma lista les quitaban el lugar: ver DECISIONES.md.
 Cada artículo lleva el nombre de su norma en el número ("8 bis del DFL 44"), para no confundirlo con el del Código.
@@ -21,11 +21,14 @@ from laboral.responder import con_remisiones
 ARTICULOS = DATOS / "otras_normas.json"
 VECTORES = DATOS / "vectores_otras.npz"
 PARA_RERANKER = 10
+# La ley del seguro nombra las causales de despido y se colaba en preguntas que no son sobre el seguro.
+CESANTIA = re.compile(r"cesant[íi]a|cesante|desempleo|\bAFC\b|sin (?:trabajo|empleo|pega)\b", re.I)
 NOTA_MINIMA = 0.3  # la misma que los dictámenes
-MAXIMO = 2
+MAXIMO = 3
 
 # Se dejan afuera los artículos que solo cambian otra ley (ya están, al día, en el Código o en el DFL 44), los derogados,
-# los que reparten fondos entre instituciones y los transitorios, que hablan de quienes estaban con permiso en 2011.
+# los que reparten fondos entre instituciones y los transitorios. De la Ley 19.728 tampoco entran la administración de los fondos
+# ni las reglas para catástrofes (66 a 74), que piden menos requisitos y se confundirían con las de siempre.
 NORMAS = {
     "del DFL 44": {
         "pdf": "dfl44.pdf", "titulo": "SUBSIDIO POR LICENCIA MÉDICA Y POR MATERNIDAD",
@@ -33,6 +36,19 @@ NORMAS = {
                       "19", "20", "22", "25", "26"]},
     "de la Ley 20.545": {
         "pdf": "ley20545.pdf", "titulo": "PERMISO POSTNATAL PARENTAL Y SUBSIDIO MATERNAL", "articulos": ["3", "4", "5", "6", "7"]},
+    "de la Ley 19.728": {
+        "pdf": "ley19728.pdf", "titulo": "SEGURO DE CESANTÍA",
+        "articulos": ["1", "2", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20",
+                      "23", "24", "25", "27", "28", "29", "47", "48", "49", "50", "51", "52", "54"]},
+}
+# En el PDF son imágenes y al leerlo queda solo un punto. Se copiaron a mano, sin los topes en pesos porque se reajustan cada año.
+TOPES = "La ley fija además un monto máximo y uno mínimo en pesos para cada mes, que se reajustan el 1º de marzo de cada año."
+TABLAS = {
+    ("de la Ley 19.728", "15"): ["Tabla: primer mes, 70%; segundo, 60%; tercero, 45%; cuarto, 40%; quinto, 35%; sexto o superior, 30%."],
+    ("de la Ley 19.728", "25"): [
+        f"Tabla: primer mes, 70%; segundo, 60%; tercero, 45%; cuarto, 40%; quinto, 35%. {TOPES}",
+        f"Tabla para contratos a plazo fijo o por obra, trabajo o servicio: primer mes, 60%; segundo, 40%; tercero, 35%; cuarto, 30%; quinto, 30%. {TOPES}",
+        f"Tabla de los giros adicionales: sexto mes, 30%; séptimo, 30%. {TOPES}"],
 }
 
 
@@ -42,11 +58,26 @@ def revisar_version(portada: str, pdf: str) -> None:
         raise SystemExit(f"{pdf} no es la última versión de la norma.")
 
 
+def con_tablas(texto: str, tablas: list[str]) -> str:
+    trozos = re.split(r"\n\.(?=\n|$)", texto)
+    if len(trozos) != len(tablas) + 1:
+        raise SystemExit(f"Se esperaban {len(tablas)} tablas y hay {len(trozos) - 1}: la ley cambió, hay que volver a mirarlas.")
+    return "".join(t + (f"\n{tabla}" if tabla else "") for t, tabla in zip(trozos, [*tablas, ""]))
+
+
+def limpiar(linea: str) -> str:
+    """Escribe los rótulos como en el Código: "NOTA:  1" y "NOTA 1.1:" son aclaraciones de los editores."""
+    if re.fullmatch(r"\s*Disposiciones Transitorias\s*", linea):
+        return "ARTICULOS TRANSITORIOS"
+    return re.sub(r"^\s*NOTA\b[\s:\d.]*$", "NOTA", re.sub(r"^\s*P[áa]rrafo \d+º Derogado\s*$", "Párrafo 4º", linea))
+
+
 def tomar(articulos: list[dict], nombre: str) -> list[dict]:
     norma = NORMAS[nombre]
     por_numero = {a["articulo"]: a for a in articulos}
     return [{"articulo": f"{n} {nombre}", "ubicacion": norma["titulo"], "norma": nombre,
-             "texto": re.sub(r"\s*INCISOS SUPRIMIDOS\.", "", por_numero[n]["texto"])} for n in norma["articulos"]]
+             "texto": con_tablas(re.sub(r"\s*INCISOS SUPRIMIDOS\.", "", por_numero[n]["texto"]), TABLAS.get((nombre, n), []))}
+            for n in norma["articulos"]]
 
 
 def leer() -> list[dict]:
@@ -56,8 +87,7 @@ def leer() -> list[dict]:
     for nombre, norma in NORMAS.items():
         paginas = [p.extract_text() for p in PdfReader(DATOS / norma["pdf"]).pages]
         revisar_version(paginas[0], norma["pdf"])
-        # "NOTA:  1" y "NOTA 1.1:" son aclaraciones de los editores, como las "NOTA 1:" del Código.
-        lineas = [re.sub(r"^\s*NOTA\b[\s:\d.]*$", "NOTA", x) for x in renglones(paginas)]
+        lineas = [limpiar(x) for x in renglones(paginas)]
         salida += tomar(separar(lineas), nombre)
     return salida
 
@@ -90,11 +120,16 @@ def elegir_mejores(hallazgos: list[Hallazgo]) -> list[Hallazgo]:
     return list(mejores.values())[:MAXIMO]
 
 
+def viene_al_caso(clave_articulo: str, pregunta: str) -> bool:
+    return otros_articulos()[clave_articulo]["norma"] != "de la Ley 19.728" or bool(CESANTIA.search(pregunta))
+
+
 def buscar_otras(pregunta: str, vector) -> list[Hallazgo]:
-    """Hasta dos artículos de otras normas. Ninguno si no vienen al caso, que es lo más común."""
+    """Hasta tres artículos de otras normas. Ninguno si no vienen al caso, que es lo más común."""
     from laboral.significado import LOTE_RERANKER, modelo_reranker
 
-    cercanos = [indice()[i] for i in np.argsort(-(vectores() @ vector))[:PARA_RERANKER]]
+    sirven = [i for i in np.argsort(-(vectores() @ vector)) if viene_al_caso(indice()[i][0], pregunta)]
+    cercanos = [indice()[i] for i in sirven[:PARA_RERANKER]]
     notas = modelo_reranker().predict([(pregunta, t) for _, _, t in cercanos], batch_size=LOTE_RERANKER)
     return elegir_mejores([Hallazgo(c, i, float(n)) for (c, i, _), n in zip(cercanos, notas)])
 

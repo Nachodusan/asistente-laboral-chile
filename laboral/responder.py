@@ -18,7 +18,7 @@ CITA = re.compile(r"\s*[\[【(]\s*(?:art(?:[íi]culos?|s?\.)?\s*)([^\]】)]+)[\]
 
 CITA_DICTAMEN = re.compile(r"\s*[\[【(]\s*(?:dict(?:[áa]men(?:es)?|s?\.)?|ord\.?)\s*(?:n[°º.]*\s*)?([\d./,;y\s]+)[\]】)]", re.I)
 
-REMISION = re.compile(r"\bart[íi]culos?\s+(\d+(?:\s*-\s*(?:Ñ|A?[A-Z])\b)?(?:\s+(?:bis|ter|qu[áa]ter))?)(?!\d|\s+(?:bis|ter)\b)"
+REMISION = re.compile(r"\bart[íi]culos?\s+(\d+(?:\s*-\s*(?:Ñ|A?[A-Z])\b)?(?:\s+(?:bis|ter|qu[áa]ter))?)(?!\.?\d|\s+(?:bis|ter)\b)"
                       r"(?!\s*[°º]?\s*(?:,[^,.;]{0,40},\s*)?(?:y \d+ )?(?:de la ley|de la Ley|del Código (?!del Trabajo)|del decreto|al decreto|de la Constitución))")
 MAX_REMISIONES = 3
 
@@ -55,22 +55,28 @@ También te paso dictámenes de la Dirección del Trabajo, que explican cómo se
 PROMPT_OTRAS = """
 
 Algunos artículos son de otra norma: lo dice su número, como "8 del DFL 44". No son del Código del Trabajo.
-- Cítalos con el nombre de la norma, así: [art. 8 del DFL 44] o [art. 7 de la Ley 20.545]."""
+- Cítalos con el nombre de la norma, así: [art. 8 del DFL 44] o [art. 12 de la Ley 19.728]."""
 
 
 def nombrados(articulo: dict, fragmento: str, todos: dict[str, dict]) -> list[str]:
     """Las claves de los artículos que nombra un fragmento.
 
-    En el DFL 44, "el artículo 4°" es el suyo y "el artículo 197 bis" es del Código: el DFL no llega a ese número.
+    En otra norma, "el artículo 4°" es el suyo, salvo que la frase diga "del Código del Trabajo".
     """
-    numeros = REMISION.findall(fragmento)
     if "norma" not in articulo:
-        return [clave(n) for n in numeros]
+        return [clave(n) for n in REMISION.findall(fragmento)]
     propias = [c for c, a in todos.items() if a.get("norma") == articulo["norma"]]
-    salida = [propia if (propia := clave(f"{n} {articulo['norma']}")) in propias else clave(n) for n in numeros]
     lugar = propias.index(clave(articulo["articulo"]))
     # El 8 bis no se entiende sin el 8, y lo nombra así: "el artículo anterior".
-    return propias[max(lugar - 1, 0):lugar] * ("artículo anterior" in fragmento) + salida
+    salida = propias[max(lugar - 1, 0):lugar] * ("artículo anterior" in fragmento)
+    for cita in REMISION.finditer(fragmento):
+        sigue = fragmento[cita.end():cita.end() + 150].split(". ")[0]
+        propia = clave(f"{cita[1]} {articulo['norma']}")
+        if propia in propias and not re.match(r"[°º\s]*del Código del Trabajo", sigue):
+            salida.append(propia)
+        elif "Código del Trabajo" in sigue:
+            salida.append(clave(cita[1]))
+    return salida
 
 
 def con_remisiones(articulos: list[dict], fragmentos: list[str], todos: dict[str, dict]) -> list[dict]:

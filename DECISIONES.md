@@ -551,3 +551,21 @@ Se sumaron el DFL 44 de 1978 (cómo se calcula y se paga el subsidio por licenci
 
 - **También se suma de más:** en algunas de las 21, como los días de permiso del padre, el artículo agregado no hace falta. Alarga la lectura y puede distraer al modelo.
 - **Qué no se midió:** las respuestas. El 69% del examen es de una versión anterior. Las 7 preguntas son las que motivaron el cambio, así que no prueban que funcione con otras.
+
+### 2026-12-27. El seguro de cesantía, solo si preguntan por él
+
+Se sumaron 32 artículos de la Ley 19.728, ahora sí en su versión vigente (del 1 de junio de 2026).
+
+- **Las tablas eran imágenes.** Los porcentajes que se pagan cada mes no aparecían al leer el PDF. Se copiaron a mano mirando la imagen. Los topes en pesos no se copiaron, porque se reajustan cada 1 de marzo. Si la ley cambia la cantidad de tablas, el programa se detiene; si cambia solo un porcentaje, no se da cuenta.
+- **Qué queda afuera:** la administración de los fondos, los transitorios y las reglas para catástrofes, que piden menos cotizaciones y se confundirían con las de siempre.
+- **Se colaba donde no correspondía.** La ley nombra las causales de despido, y aparecía en 28 preguntas más de ajuste, casi todas sobre despidos e indemnizaciones. Ahora se busca solo si la pregunta habla de cesantía, desempleo o de quedarse sin trabajo.
+- **Hasta tres artículos en vez de dos**, igual que los dictámenes. Son unas 8.100 letras contra 7.000, solo en las preguntas que suman algo.
+
+| Qué se midió, sin gastar saldo | Resultado |
+|---|---|
+| Las 9 preguntas que habían fallado y ahora reciben el artículo que las responde | 8 |
+| Preguntas nuevas sobre cesantía, escritas por Claude, que lo reciben | 11 de 12 |
+| Preguntas de ajuste a las que se les suma algo | 22 de 394 |
+
+- **Sesgo:** el filtro y el máximo de tres se eligieron mirando estas mismas preguntas. Hace falta un examen nuevo para saber cuánto mejoran las respuestas.
+- **Lo que no encuentra:** qué pasa con el seguro al jubilarse. La ley dice "pensionarse".
