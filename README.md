@@ -2,7 +2,7 @@
 
 Le preguntas con tus palabras y responde con el Código del Trabajo, las leyes sobre licencias, postnatal y seguro de cesantía, y los dictámenes de la Dirección del Trabajo, citando de dónde sacó cada cosa.
 
-**En el examen de la versión actual respondió bien 58 de 106 preguntas reales (55%).** Son preguntas que publica la Dirección del Trabajo, apartadas y no usadas para ajustar nada. El examen se corrió una sola vez.
+**En el último examen respondió bien 58 de 106 preguntas reales (55%).** Son preguntas que publica la Dirección del Trabajo, apartadas y no usadas para ajustar nada. El examen se corrió una sola vez.
 
 <img src="docs/respuesta.jpg" alt="Respuesta sobre el máximo de horas semanales, con los artículos citados" width="380">
 
@@ -10,7 +10,7 @@ Le preguntas con tus palabras y responde con el Código del Trabajo, las leyes s
 
 ## Resultados
 
-| | Versión actual, 27 de diciembre | Versión anterior, 26 de diciembre |
+| | Segundo examen, 27 de diciembre | Primer examen, 26 de diciembre |
 |---|---|---|
 | Preguntas | 106 | 110 |
 | Correctas | 58 (55%) | 76 (69%) |
@@ -24,7 +24,9 @@ Le preguntas con tus palabras y responde con el Código del Trabajo, las leyes s
 
 **No son comparables directamente:** cambiaron las preguntas, el modelo que redacta, las fuentes y el corrector. Las preguntas nuevas eran más difíciles, lo que explica una parte de la baja, no toda. El análisis está en [DECISIONES.md](DECISIONES.md).
 
-El que redacta nunca ve la respuesta oficial. El corrector compara con ella y también puede equivocarse. En la versión actual, los dos modelos son de la misma empresa.
+El que redacta nunca ve la respuesta oficial. El corrector compara con ella y también puede equivocarse. En el segundo examen, los dos modelos son de la misma empresa.
+
+Después del segundo examen mejoró un poco la búsqueda de dictámenes, y las respuestas no se volvieron a medir.
 
 La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado por la Dirección sale entre los cinco primeros, de 714 posibles:
 
@@ -41,7 +43,7 @@ La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado
 
 1. **Busca** en el Código por palabras y por significado, y junta las dos listas.
 2. **Reordena** los 20 mejores artículos con un segundo modelo y se queda con cinco.
-3. **Suma** hasta tres artículos que esos nombran, donde suelen estar las excepciones, hasta tres dictámenes y, si vienen al caso, hasta tres artículos del DFL 44, la Ley 20.545 o la Ley 19.728.
+3. **Suma** hasta tres artículos que esos nombran, donde suelen estar las excepciones, hasta cuatro dictámenes y, si vienen al caso, hasta tres artículos del DFL 44, la Ley 20.545 o la Ley 19.728.
 4. **Redacta** con un modelo de lenguaje que solo puede usar esos textos.
 5. **Revisa las citas:** borra las que apuntan a algo que el modelo no leyó. Si no queda ninguna, no muestra la respuesta.
 

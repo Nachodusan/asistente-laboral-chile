@@ -696,3 +696,33 @@ Las mismas 100 preguntas de ajuste, leyendo los mismos artículos y dictámenes 
 **Límite de esta medición:** para cambiar una sola cosa se usaron los dictámenes de antes, solo desde 2014. Hoy la 61198 recibe justo el dictamen que la responde. Con las fuentes de hoy el resultado podría ser distinto.
 
 **Dónde está la mejora:** de las 32 incompletas, 14 tienen una respuesta oficial que cita un dictamen por número, y hoy el asistente recibe uno de los citados en solo 4. Conviene mejorar esa búsqueda, que se mide gratis, y recién después volver a probar la instrucción.
+
+### 2026-12-27. Un dictamen más cuando el encontrado es de la ley anterior
+
+**Dónde se perdían:** de 84 preguntas de ajuste cuya respuesta oficial cita un dictamen que tenemos, en 72 el citado estaba entre los 15 primeros candidatos, pero solo en 55 llegaba a los tres elegidos.
+
+**Qué se probó y no ayudó,** medido gratis con esas 84:
+
+| Cambio | Recibe uno citado |
+|---|---|
+| Nada | 55 |
+| Mezclar de otra forma las dos notas | 49 a 55 |
+| Mirar más candidatos | 52 a 56 |
+| Preferir siempre el más nuevo | 45 a 56 |
+| Poner al final los de negociación colectiva anteriores a la reforma | 52 a 56 |
+
+**Qué se vio leyendo las 29 que fallaban:** en varias trae otro dictamen con un criterio parecido, y no es una falla. Pero en negociación colectiva y cuota sindical elegía dictámenes de 1999 a 2004 por encima de los que explican la ley vigente. La Ley 20.940 cambió esas reglas desde el 1 de abril de 2017.
+
+**Qué queda:** si uno de los elegidos es de ese tema y anterior a la ley, se suma el mejor de los posteriores. Además, el modelo recibe un aviso de que el otro explica la ley anterior.
+
+| Recibe uno citado | Antes | Ahora | Un cuarto para todas |
+|---|---|---|---|
+| 84 de ajuste | 55 | 57 | 56 |
+| 101 de los dos exámenes ya usados | 60 | 63 | 63 |
+
+- **No pierde ninguna**, porque suma sin quitar, y solo agrega un texto en 28 de las 185. Un cuarto dictamen para todas rinde casi igual y obliga a leer mucho más.
+- **La mejora es chica:** 5 de 185. Dos de ellas, la 61126 y la 72379, fueron errores de los exámenes.
+- **La regla sale de la fecha de una ley**, no de las preguntas, aunque se me ocurrió leyendo las que fallaban en ajuste. Las de los exámenes se usaron después, para confirmar.
+- **Visto después de elegir:** sumar las dos notas daba 1 más en ajuste y hasta 5 más en las de los exámenes. No se cambió, porque elegirlo por ese resultado sería ajustar a las preguntas que confirman.
+- **Qué no se midió:** si las respuestas mejoran, ni el efecto del aviso. Se probó una en la página, la 61126: ahora distingue bien el 75% del 100%, pero avisa que no encontró la regla para cuando firman los dos sindicatos. El resumen de ese dictamen no la trae.
+- **El 55% del examen es de la versión anterior.**

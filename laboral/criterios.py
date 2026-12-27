@@ -24,6 +24,12 @@ FRAGMENTOS = 3  # pedazos del texto completo que se leen de un mismo dictamen
 RECIENTE = "2014"  # uno de los tres lugares es para un dictamen desde este año: los viejos son cinco veces más
 RECIENTES_PARA_RERANKER = 8
 NOTA_MINIMA = 0.3
+# La Ley 20.940 cambió por completo la negociación colectiva. Lo anterior a su publicación explica reglas que ya no rigen.
+REFORMA = "2016-09-08"
+TEMA_REFORMADO = re.compile(r"negociaci[óo]n colectiva|(?:contrato|instrumento|convenio)s? colectiv|extensi[óo]n de beneficio|"
+                            r"(?:aporte|cuota|cotizaci[óo]n)(?:es|s)? sindical|huelga|grupo negociador|comisi[óo]n negociadora|"
+                            r"servicios? m[íi]nimos?|pr[áa]cticas? desleal", re.I)
+AVISO_REFORMA = "Es anterior a la Ley 20.940, que cambió la negociación colectiva desde el 1 de abril de 2017."
 
 # "Reconsidera", no "deniega reconsideración": solo cuenta cuando el cambio se hizo.
 REEMPLAZA = re.compile(r"(?<!no )(?<!no se )\b(?:reconsid[eé]ra(?:se|n)?|d[eé]ja(?:se|n)?\s+sin\s+efecto)\b(.{0,200})", re.I)
@@ -120,13 +126,29 @@ def es_reciente(lugar: int) -> bool:
     return dictamenes()[lugar]["fecha"] >= RECIENTE
 
 
+def antes_de_la_reforma(d: dict) -> bool | None:
+    """None si el dictamen trata de otro tema."""
+    return d["fecha"] < REFORMA if TEMA_REFORMADO.search(d["materias"]) else None
+
+
+def es_anterior(lugar: int) -> bool | None:
+    return antes_de_la_reforma(dictamenes()[lugar])
+
+
 def elegir(notas: dict[int, float], minima: float) -> list[int]:
-    """Los de mejor nota. Si ninguno es reciente, el último lugar es para el mejor de los recientes."""
+    """Los de mejor nota. Si ninguno es reciente, el último lugar es para el mejor de los recientes.
+
+    Si alguno explica la negociación colectiva de antes de la reforma, se suma el mejor de los posteriores.
+    """
     orden = [i for i in sorted(notas, key=notas.get, reverse=True) if notas[i] >= minima]
     recientes = [i for i in orden if es_reciente(i)]
     if recientes and recientes[0] not in orden[:MAXIMO]:
-        return orden[:MAXIMO - 1] + recientes[:1]
-    return orden[:MAXIMO]
+        elegidos = orden[:MAXIMO - 1] + recientes[:1]
+    else:
+        elegidos = orden[:MAXIMO]
+    if any(es_anterior(i) for i in elegidos):
+        elegidos += [i for i in orden if i not in elegidos and es_anterior(i) is False][:1]
+    return elegidos
 
 
 def candidatos(vector) -> list[int]:
@@ -157,7 +179,7 @@ def para_leer(lugar: int, encontrados: list[int]) -> str:
 
 
 def buscar_dictamenes(pregunta: str, vector, minima: float = NOTA_MINIMA) -> list[dict]:
-    """Hasta tres dictámenes, con uno reciente si alguno viene al caso. Ninguno si no vienen al caso."""
+    """Hasta tres dictámenes, o cuatro si uno es anterior a la reforma. Ninguno si no vienen al caso."""
     from laboral.significado import LOTE_RERANKER, modelo_reranker
 
     cercanos = candidatos(vector)
@@ -167,7 +189,8 @@ def buscar_dictamenes(pregunta: str, vector, minima: float = NOTA_MINIMA) -> lis
         lugar = indice()[i][0]
         lugar = lugar_del_vigente().get(lugar, lugar)
         mejores[lugar] = max(float(nota), mejores.get(lugar, 0))
-    return [{**dictamenes()[i], "resumen": para_leer(i, cercanos), "nota": mejores[i]} for i in elegir(mejores, minima)]
+    return [{**dictamenes()[i], "resumen": para_leer(i, cercanos), "nota": mejores[i],
+             "aviso": AVISO_REFORMA if es_anterior(i) else ""} for i in elegir(mejores, minima)]
 
 
 def main() -> None:

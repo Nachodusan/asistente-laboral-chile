@@ -50,6 +50,7 @@ También te paso dictámenes de la Dirección del Trabajo, que explican cómo se
 - Úsalos solo si tratan justo lo que se pregunta. Si hablan de una empresa o un grupo en particular, no los presentes como regla para todos.
 - Si un dictamen contradice un artículo, vale el artículo. Si dos dictámenes se contradicen, vale el más nuevo.
 - Un dictamen antiguo puede describir una ley que ya cambió. Toma los plazos, horas, montos y requisitos de los artículos, no del dictamen, y no uses un dictamen que dependa de una regla que los artículos ya no dicen.
+- Si un dictamen trae <aviso>, explica una ley que cambió: úsalo solo si los artículos o un dictamen más nuevo dicen lo mismo, o si preguntan por esa época.
 - No nombres a las personas ni a las empresas que aparecen en los dictámenes.
 - Cítalos por su número, así: [dict. 1389/7]."""
 
@@ -117,7 +118,8 @@ def aviso(articulo: dict) -> str:
 def armar_mensajes(pregunta: str, articulos: list[dict], dictamenes: list[dict] = []) -> list[dict]:
     ley = [f'<articulo numero="{a["articulo"]}" capitulo="{a["ubicacion"].split(" > ")[-1]}">\n{a["texto"]}\n{aviso(a)}</articulo>'
            for a in articulos]
-    criterios = [f'<dictamen numero="{d["numero"]}" fecha="{d["fecha"]}" materias="{d["materias"]}">\n{d["resumen"]}\n</dictamen>'
+    criterios = [f'<dictamen numero="{d["numero"]}" fecha="{d["fecha"]}" materias="{d["materias"]}">\n{d["resumen"]}\n'
+                 + (f"<aviso>{d['aviso']}</aviso>\n" if d.get("aviso") else "") + "</dictamen>"
                  for d in dictamenes]
     return [{"role": "system", "content": PROMPT + (PROMPT_OTRAS if any("norma" in a for a in articulos) else "") + (PROMPT_DICTAMENES if dictamenes else "")},
             {"role": "user", "content": "\n\n".join(ley + criterios) + f"\n\n<pregunta>{pregunta}</pregunta>"}]
