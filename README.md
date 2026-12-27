@@ -60,6 +60,7 @@ La búsqueda se midió aparte, con 395 preguntas. Acierta si un artículo citado
 - **Más cauteloso no es mejor.** Las primeras instrucciones casi no producían errores, pero dejaban incompletas 36 de cada 100 respuestas. Al soltarlas subieron las correctas y también los errores.
 - **Faltaban fuentes, no trucos.** Reescribir la pregunta en lenguaje legal no mejoró el resultado final. Sumar los dictámenes de 1995 a 2013 subió de 16 a 41, de 88, las preguntas en que recibe un dictamen citado por la oficial. Leer el texto completo de los que tienen un resumen vacío la subió a 55.
 - **Más fuentes tampoco siempre ayudan.** Bajé 7.519 respuestas oficiales más y las dejé fuera: repetían casi todo lo que el asistente ya leía.
+- **La cautela a veces tiene razón.** Pedirle que se anime a concluir subió las correctas de 64 a 68 de 100, pero trajo 3 errores donde no había ninguno. No quedó.
 - **Una mejora puede traer un error nuevo.** Uno de los cinco errores del primer examen viene de un dictamen de 2004 que ya no vale.
 
 Cada decisión, con sus números y lo que salió mal, está en [DECISIONES.md](DECISIONES.md).

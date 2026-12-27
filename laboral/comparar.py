@@ -5,7 +5,7 @@ las normas que se sumaron después.
 Todas las respuestas las corrige el mismo modelo, sin decirle cuál escribió cada una. También vuelve a corregir las que
 Qwen4-Max ya había escrito, porque una nota de otro corrector no se puede comparar.
 Guarda cada resultado apenas llega: al repetir el comando sigue donde quedó.
-Uso: uv run --group local python -m laboral.comparar [--contar] [--tope=15] [--cantidad=100]
+Uso: uv run --group local python -m laboral.comparar [--contar] [--tope=15] [--cantidad=100] [--instruccion=nombre]
 """
 
 import json
@@ -21,7 +21,8 @@ from laboral.bajar import DATOS, SEMILLA
 from laboral.claude import PRECIOS, Caja, cliente, texto_de
 from laboral.criterios import numero, sin_repetidos
 from laboral.medir_respuestas import NOTAS, PROMPT, fragmentos_elegidos
-from laboral.responder import Respuesta, aviso, con_remisiones, pedido_claude, redactar
+from laboral.responder import MODELO, Respuesta, aviso, con_remisiones, pedido_claude, redactar
+from laboral.responder import PROMPT as INSTRUCCION
 from laboral.separar import SEPARACION
 
 CORRECTOR = "claude-opus-5-6"
@@ -115,6 +116,33 @@ def resumir(filas: dict[str, dict]) -> None:
               f"mediana {sorted(f['segundos'] for f in grupo)[len(grupo) // 2]:.1f} s")
 
 
+def medir_instruccion(nombre: str, preguntas: list[dict], leido: dict, tope: float) -> None:
+    """El asistente de hoy con una instrucción cambiada, contra lo que respondió en la comparación. Lee lo mismo en cada pregunta."""
+    archivo = DATOS / f"instruccion_{nombre}.json"
+    estado = json.loads(archivo.read_text()) if archivo.exists() else {"instruccion": INSTRUCCION, "gastado": 0, "filas": {}}
+    if estado["instruccion"] != INSTRUCCION:
+        sys.exit("La instrucción cambió desde que empezó esta medición: usa otro nombre.")
+    caja, guardar = Caja(tope, estado["gastado"]), threading.Lock()
+
+    def una(p: dict) -> None:
+        n, (articulos, dictamenes) = p["numero"], leido[p["numero"]]
+        if n in estado["filas"]:
+            return
+        r, _ = redactar_en_caja(caja, MODELO, p["pregunta"], articulos, dictamenes)
+        nota = corregir(caja, p, articulos, dictamenes, r.texto, guardar=False)[0] if r.texto else {"nota": "no_responde", "motivo": ""}
+        with guardar:
+            estado["filas"][n], estado["gastado"] = {"pregunta": p["pregunta"], "respuesta": r.texto, **nota, "segundos": round(r.segundos, 2)}, caja.gastado
+            archivo.write_text(json.dumps(estado, ensure_ascii=False, indent=1))
+
+    with ThreadPoolExecutor(8) as pool:
+        errores = [e for t in [pool.submit(una, p) for p in preguntas] if (e := t.exception())]
+    antes, filas = json.loads(RESULTADOS.read_text()), estado["filas"]
+    print(f"Gastado: US${caja.gastado:.2f} de US${tope:.2f}" + (f". Faltan {len(errores)}: {errores[0]!r}" if errores else ""))
+    for titulo, notas in (("antes", Counter(antes[f"{n}|{MODELO}"]["nota"] for n in filas)), ("ahora", Counter(f["nota"] for f in filas.values()))):
+        print(f"  {titulo}", {n: notas[n] for n in (*NOTAS, "sin_corregir")})
+    print("  cambios", Counter((antes[f"{n}|{MODELO}"]["nota"], f["nota"]) for n, f in filas.items() if antes[f"{n}|{MODELO}"]["nota"] != f["nota"]))
+
+
 def main() -> None:
     opciones = dict(a.lstrip("-").partition("=")[::2] for a in sys.argv[1:])
     preguntas = elegir(int(opciones.get("cantidad", 100)))
@@ -122,6 +150,9 @@ def main() -> None:
     leido = lo_que_leyo(preguntas, viejas)
     if "contar" in opciones:
         return contar(preguntas, leido)
+
+    if "instruccion" in opciones:
+        return medir_instruccion(opciones["instruccion"], preguntas, leido, float(opciones.get("tope", 6)))
 
     filas = json.loads(RESULTADOS.read_text()) if RESULTADOS.exists() else {}
     caja = Caja(float(opciones.get("tope", 15)), float(GASTO.read_text()) if GASTO.exists() else 0)

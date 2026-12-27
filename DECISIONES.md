@@ -667,3 +667,32 @@ Las mismas 100 preguntas de ajuste, leyendo los mismos artículos y dictámenes 
 **Qué se muestra:** el 55%, porque es el del asistente actual. El 69% queda al lado, con la aclaración.
 
 **Preguntas que quedan sin usar:** 179, todas revisadas antes de 2024. Desde 2024 ya no queda ninguna.
+
+### 2026-12-27. Una instrucción menos cautelosa: se probó y no quedó
+
+**Por qué:** en el segundo examen, el asistente escribía "no encontré una regla" aunque tuviera el artículo. La causa es una instrucción que le pide decirlo cuando la ley no lo dice de forma expresa.
+
+**Qué se probó:** pedirle que aplique la regla general si incluye claramente el caso, que lo presente con "se desprende de" y que no elija cuando caben dos conclusiones opuestas. Se escribió mirando 12 fallos del segundo examen, que ya estaba usado.
+
+**Cómo se midió:** las mismas 100 preguntas de ajuste, con los mismos textos, modelo y corrector que en la comparación de modelos. Solo cambió la instrucción. No quedó anotada una predicción. Costó US$5,29 en total, pruebas incluidas, con un tope de US$6.
+
+| Instrucción | Correcta | Incompleta | Con error | No respondió |
+|---|---|---|---|---|
+| La actual | 64 | 32 | 0 | 4 |
+| Menos cautelosa | 68 | 25 | 3 | 4 |
+
+- **No quedó.** Gana 5 correctas y pierde 1, pero trae 3 errores donde no había ninguno. En temas legales, un "sí" equivocado hace más daño que un "no lo encontré".
+- **La mejora es menor de lo que parece:** en 2 de las 5 (60611 y 72207) la respuesta casi no cambió, solo la nota.
+- **Los números son chicos:** ni la mejora ni los errores alcanzan para descartar el azar.
+
+| Error nuevo | Qué concluyó | Qué dice la oficial |
+|---|---|---|
+| 72386 | El beneficio tácito sigue si el contrato colectivo no lo trata | Se extingue si se negoció, aunque no haya quedado escrito |
+| 100130 | Siempre hay colación en media jornada | Solo si la duración de la jornada lo amerita |
+| 61198 | Un director puede ceder horas a otro de distinto empleador | Solo si dependen del mismo empleador |
+
+**Lo que enseña:** los tres dependen de un criterio de la Dirección del Trabajo que no está en los artículos. Sin leerlo, la cautela tenía razón.
+
+**Límite de esta medición:** para cambiar una sola cosa se usaron los dictámenes de antes, solo desde 2014. Hoy la 61198 recibe justo el dictamen que la responde. Con las fuentes de hoy el resultado podría ser distinto.
+
+**Dónde está la mejora:** de las 32 incompletas, 14 tienen una respuesta oficial que cita un dictamen por número, y hoy el asistente recibe uno de los citados en solo 4. Conviene mejorar esa búsqueda, que se mide gratis, y recién después volver a probar la instrucción.
