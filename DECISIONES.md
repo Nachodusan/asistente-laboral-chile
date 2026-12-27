@@ -516,3 +516,19 @@ Se midió gratis con las 205 preguntas de ajuste revisadas desde 2024.
 - **Casi engaña:** mirando solo los dictámenes, los ordinarios parecían sumar 22 preguntas. Al contar también los artículos del Código quedaron 4, porque muchos ordinarios copian esos mismos artículos.
 - **Por qué quedan fuera:** 4 de 205 no compensa alargar cada consulta ni el riesgo de tomar un caso particular como regla general.
 - **Mi pronóstico falló:** los había propuesto como la segunda mejora más útil.
+
+### 2026-12-27. Qué les faltó a las respuestas incompletas
+
+Se leyeron las 56 respuestas incompletas o sin responder: 29 de ajuste y 27 del examen ya hecho. No se tocaron las 106 sin usar. La clasificación es a criterio de Claude.
+
+| Qué faltó | Ajuste | Examen | Total |
+|---|---|---|---|
+| Un criterio o una explicación de la Dirección del Trabajo | 12 | 10 | 22 |
+| Otra ley, un decreto u otro organismo | 8 | 8 | 16 |
+| Un artículo del Código que no le llegó | 9 | 6 | 15 |
+| Lo tenía a la vista y no lo dijo | 0 | 3 | 3 |
+
+- **Casi nunca es la redacción.** Cambiar las instrucciones arreglaría pocas.
+- **La lectura de textos completos ya ayuda:** de las 56, 25 citan un dictamen y ahora 11 reciben uno de los citados. Falta medir si responden mejor.
+- **Leer más artículos rinde poco:** con 8 en vez de 5, las fallas con todos los artículos citados a la vista pasan de 31 a 36 de 56, con un 50% más de texto. En las 100 de ajuste, de 72 a 74.
+- **Tres normas concentran 9 de las 16 del segundo grupo:** la Ley 20.545 y el DFL 44 (postnatal y cálculo del subsidio), y la Ley 19.728 (seguro de cesantía).
