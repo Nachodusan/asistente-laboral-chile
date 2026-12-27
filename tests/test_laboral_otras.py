@@ -68,3 +68,13 @@ def test_pregunta_con_las_palabras_de_la_ley():
     assert como_la_ley("¿Los jubilados cobran tras su jubilación?") == "¿Los pensionados cobran tras su pensión?"
     assert como_la_ley("¿Puedo sacar la plata de la AFC?") == "¿Puedo sacar la plata del seguro de cesantía?"
     assert como_la_ley("¿Cuánto dura la jornada?") == "¿Cuánto dura la jornada?"
+
+
+def test_la_descripcion_encuentra_pero_se_muestra_la_ley():
+    simple = otras.DESCRIPCION
+    assert elegir_mejores([Hallazgo("a", simple, 0.9), Hallazgo("a", 2, 0.1), Hallazgo("a", 1, 0.05)]) == [Hallazgo("a", 2, 0.9)]
+    assert elegir_mejores([Hallazgo("a", simple, 0.9)]) == [Hallazgo("a", 0, 0.9)]
+
+
+def test_cada_articulo_del_seguro_tiene_descripcion():
+    assert list(otras.EN_SIMPLE) == otras.NORMAS["de la Ley 19.728"]["articulos"]

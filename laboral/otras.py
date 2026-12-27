@@ -15,6 +15,7 @@ import numpy as np
 from laboral.articulos import clave, renglones, separar
 from laboral.bajar import DATOS
 from laboral.buscador import Hallazgo
+from laboral.en_simple import CESANTIA as EN_SIMPLE
 from laboral.partes import agrupar_incisos, partes
 from laboral.responder import con_remisiones
 
@@ -22,10 +23,11 @@ ARTICULOS = DATOS / "otras_normas.json"
 VECTORES = DATOS / "vectores_otras.npz"
 PARA_RERANKER = 10
 # La ley del seguro nombra las causales de despido y se colaba en preguntas que no son sobre el seguro.
-CESANTIA = re.compile(r"cesant[íi]a|cesante|desempleo|\bAFC\b|sin (?:trabajo|empleo|pega)\b", re.I)
+CESANTIA = re.compile(r"cesant[íi]a|cesante|desempleo|\bAFC\b|sin (?:trabajo|empleo|pega)\b|fondo solidario", re.I)
 NOTA_MINIMA = 0.3  # la misma que los dictámenes
 NOTA_CESANTIA = 0.15  # si preguntan por el seguro ya se sabe que el tema es ese
 MAXIMO = 3
+DESCRIPCION = -1  # en lugar del número de parte: es la descripción en palabras simples, no el texto de la ley
 
 # Se dejan afuera los artículos que solo cambian otra ley (ya están, al día, en el Código o en el DFL 44), los derogados,
 # los que reparten fondos entre instituciones y los transitorios. De la Ley 19.728 tampoco entran la administración de los fondos
@@ -104,7 +106,8 @@ def otros_articulos() -> dict[str, dict]:
 @cache
 def indice() -> list[tuple[str, int, str]]:
     """(clave del artículo, número de parte, texto)"""
-    return [(c, i, t) for c, a in otros_articulos().items() for i, t in enumerate(partes(a))]
+    ley = [(c, i, t) for c, a in otros_articulos().items() for i, t in enumerate(partes(a))]
+    return ley + [(clave(f"{n} de la Ley 19.728"), DESCRIPCION, f"SEGURO DE CESANTÍA. {t}") for n, t in EN_SIMPLE.items()]
 
 
 @cache
@@ -116,12 +119,16 @@ def vectores() -> np.ndarray:
 
 
 def elegir_mejores(hallazgos: list[Hallazgo], minima: float = NOTA_MINIMA) -> list[Hallazgo]:
-    """La mejor parte de cada artículo, si viene al caso."""
+    """La mejor nota de cada artículo, si viene al caso, con la parte de la ley más parecida."""
     mejores: dict[str, Hallazgo] = {}
     for h in sorted(hallazgos, key=lambda h: h.nota, reverse=True):
         if h.nota >= minima:
             mejores.setdefault(h.articulo, h)
-    return list(mejores.values())[:MAXIMO]
+    de_la_ley: dict[str, Hallazgo] = {}
+    for h in sorted(hallazgos, key=lambda h: h.nota, reverse=True):
+        if h.parte != DESCRIPCION:
+            de_la_ley.setdefault(h.articulo, h)
+    return [Hallazgo(c, de_la_ley[c].parte if c in de_la_ley else 0, h.nota) for c, h in mejores.items()][:MAXIMO]
 
 
 def como_la_ley(pregunta: str) -> str:
@@ -162,7 +169,7 @@ def main() -> None:
     ARTICULOS.write_text(json.dumps(leer(), ensure_ascii=False, indent=1))
     textos = [t for _, _, t in indice()]
     np.savez(VECTORES, textos=textos, vectores=crear_embeddings(textos).astype("float32"))
-    print(f"{len(otros_articulos())} artículos de otras normas en {len(textos)} partes")
+    print(f"{len(otros_articulos())} artículos de otras normas en {len(textos)} textos para buscar")
 
 
 if __name__ == "__main__":

@@ -585,4 +585,22 @@ El asistente no encontraba el artículo 19 de la Ley 19.728, que deja retirar to
 
 - **Las 394 preguntas de ajuste no usan "jubilar" ni "AFC"**, así que no miden este cambio. Las de la tabla las escribió Claude.
 - **Mirar 20 fragmentos en vez de 10** arreglaba dos preguntas y rompía otras dos. No se cambió.
-- **Lo que sigue sin encontrar:** jubilarse por invalidez, si se puede embargar el seguro, si paga impuestos, si se pierde por un despido con causa, y "me quedé sin trabajo, ¿me pagan algo?".
+- **Lo que seguía sin encontrar:** cinco preguntas sobre invalidez, embargos, impuestos, despido por falta grave y quedarse sin trabajo. Se resolvió en la entrada siguiente.
+
+### 2026-12-27. Cada artículo del seguro, descrito en palabras simples
+
+La gente no pregunta como escribe la ley. Buscar sinónimos de a uno no alcanzaba, así que cada uno de los 32 artículos del seguro de cesantía tiene ahora una descripción corta con palabras de todos los días.
+
+- **Solo sirve para encontrar.** El modelo que responde y la página siguen viendo el texto de la ley, nunca la descripción.
+- **Las escribió Claude** leyendo cada artículo, y ninguna persona las revisó. Están en `laboral/en_simple.py`. Si la ley cambia, hay que revisarlas.
+
+| Encuentra el artículo que responde | Antes | Ahora |
+|---|---|---|
+| Las 5 que fallaban | 0 | 5 |
+| 16 preguntas nuevas | 4 | 12 |
+| 13 sobre jubilarse | 12 | 13 |
+| Las 12 primeras sobre el seguro | 12 | 12 |
+| 3 de la Dirección del Trabajo sobre el seguro | 3 | 3 |
+
+- **Sesgo:** las descripciones se escribieron conociendo las cinco que fallaban, así que esas no prueban nada. Las 16 nuevas se escribieron después de las descripciones, pero también por Claude.
+- **Lo que fallaba en esa medición:** declarar en la renta lo cobrado, "estoy sin pega, ¿tengo derecho a alguna ayuda?", "quedé cesante, ¿qué me corresponde?" y elegir entre la cuenta individual y el Fondo Solidario. Después se sumó "fondo solidario" a las palabras que activan esta búsqueda.
