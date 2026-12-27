@@ -604,3 +604,21 @@ La gente no pregunta como escribe la ley. Buscar sinónimos de a uno no alcanzab
 
 - **Sesgo:** las descripciones se escribieron conociendo las cinco que fallaban, así que esas no prueban nada. Las 16 nuevas se escribieron después de las descripciones, pero también por Claude.
 - **Lo que fallaba en esa medición:** declarar en la renta lo cobrado, "estoy sin pega, ¿tengo derecho a alguna ayuda?", "quedé cesante, ¿qué me corresponde?" y elegir entre la cuenta individual y el Fondo Solidario. Después se sumó "fondo solidario" a las palabras que activan esta búsqueda.
+
+### 2026-12-27. Claude contra Qwen4-Max para redactar
+
+Las mismas 100 preguntas de ajuste, leyendo los mismos artículos y dictámenes que había leído Qwen4-Max. No quedó anotada una predicción. Corrigió Claude Opus 5.6, sin saber quién escribió cada respuesta. Costó US$10,64, con un tope de US$15.
+
+| Modelo | Correcta | Incompleta | Con error | No respondió | Mediana | US$ cada 1.000 |
+|---|---|---|---|---|---|---|
+| Claude Haiku 5.5 | 50 | 35 | 9 | 6 | 6,1 s | 1,19 |
+| Qwen4-Max (el actual) | 62 | 27 | 5 | 6 | 7,4 s | 7,59 |
+| Claude Sonnet 5.6 | 64 | 32 | 0 | 4 | 5,0 s | 19,10 |
+| Claude Opus 5.6 | 65 | 30 | 1 | 4 | 4,2 s | 33,53 |
+
+- **En aciertos, Qwen, Sonnet y Opus empatan.** Sonnet acierta 6 que Qwen no, y pierde 4. Opus acierta 3 que Sonnet no, y pierde 2. Con 100 preguntas, eso no es una diferencia.
+- **Haiku queda descartado:** pierde 16 que Sonnet acierta y gana 2. Sus errores suelen ser aplicar a todos una regla de un grupo.
+- **En errores, Sonnet no tuvo ninguno y Qwen 5.** Es una señal a favor, no una prueba. Uno de los 5, el de las 40 horas, ya estaba corregido: Qwen respondió antes de que se agregara el aviso de vigencia, y los de Claude sí lo leyeron.
+- **El corrector:** en Qwen coincidió con GLM-5.3 en 86 de las 97 que los dos calificaron. Es algo menos estricto con los errores: 5 que GLM marcó como error son para él incompletas.
+- **¿Se favorece Opus?** Se leyeron los casos en que Qwen, Sonnet y Opus no coincidían y no se vio. Sí hay notas parejas que quedaron distintas: en la 60119 y la 72207, Sonnet y Opus dicen casi lo mismo y recibieron notas diferentes.
+- **No se compara con el examen:** es otra muestra, otro corrector y las fuentes de antes.

@@ -60,6 +60,29 @@ def corregir(pregunta: dict, articulos: list[dict], respuesta: str, dictamenes: 
     return {"nota": "sin_corregir", "motivo": "el corrector no devolvió una nota"}
 
 
+def fragmentos_elegidos(preguntas: list[dict], primeros: dict, todos: dict) -> dict[str, list[str]]:
+    """La parte de cada artículo más parecida a la pregunta, que es la que se usa para sumar los artículos que nombra."""
+    fragmentos = {c: [" ".join(g) for g in agrupar_incisos(todos[c])] for p in preguntas for c in primeros[p["numero"]]}
+    llaves = [(c, i) for c, fs in fragmentos.items() for i in range(len(fs))]
+    vectores = dict(zip(llaves, crear_embeddings([fragmentos[c][i] for c, i in llaves], lote=32).astype("float32")))
+    consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
+    return {p["numero"]: [max(fragmentos[c], key=lambda f: float(vectores[c, fragmentos[c].index(f)] @ q)) for c in primeros[p["numero"]]]
+            for p, q in zip(preguntas, consultas)}
+
+
+def lo_que_lee(preguntas: list[dict], primeros: dict, con_dictamenes: bool = True) -> dict[str, tuple[list[dict], list[dict]]]:
+    """Los artículos y los dictámenes que recibe el modelo para cada pregunta, por número de pregunta."""
+    todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
+    elegidos = fragmentos_elegidos(preguntas, primeros, todos)
+    consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
+    salida = {}
+    for p, consulta in zip(preguntas, consultas):
+        articulos = con_remisiones([todos[c] for c in primeros[p["numero"]]], elegidos[p["numero"]], todos)
+        articulos = sumar(articulos, buscar_otras(p["pregunta"], consulta), todos)
+        salida[p["numero"]] = articulos, buscar_dictamenes(p["pregunta"], consulta) if con_dictamenes else []
+    return salida
+
+
 def resumir(modelo: str, filas: list[dict]) -> None:
     cuenta = Counter(f["nota"] for f in filas)
     print(f"{modelo}: {len(filas)} preguntas")
@@ -80,36 +103,25 @@ def main() -> None:
     if examen and (argumentos or not con_dictamenes or list(DATOS.glob("respuestas_*_examen.json"))):
         sys.exit("El examen se corre una sola vez, completo y con el asistente tal como está.")
     grupo = set(json.loads(SEPARACION.read_text())["examen" if examen else "ajuste"])
-    todos = {clave(a["articulo"]): a for a in json.loads((DATOS / "articulos.json").read_text())}
     preguntas = [p for p in json.loads((DATOS / "preguntas.json").read_text()) if p["numero"] in grupo and p["fecha"] >= "2024"]
     preguntas = random.Random(SEMILLA).sample(sorted(preguntas, key=lambda p: p["numero"]), min(PREGUNTAS_EXAMEN if examen else cantidad, len(preguntas)))
     primeros = {c["numero"]: c["primeros"] for c in json.loads((DATOS / f"medicion_partes{'_examen' if examen else ''}.json").read_text())["juntas + reranker"]}
 
-    # La parte de cada artículo más parecida a la pregunta, que es la que se usa para sumar los artículos que nombra.
-    fragmentos = {c: [" ".join(g) for g in agrupar_incisos(todos[c])] for p in preguntas for c in primeros[p["numero"]]}
-    llaves = [(c, i) for c, fs in fragmentos.items() for i in range(len(fs))]
-    vectores = dict(zip(llaves, crear_embeddings([fragmentos[c][i] for c, i in llaves], lote=32).astype("float32")))
-    consultas = crear_embeddings([p["pregunta"] for p in preguntas]).astype("float32")
+    leido = lo_que_lee(preguntas, primeros, con_dictamenes)
 
-    criterios = {p["numero"]: buscar_dictamenes(p["pregunta"], v) if con_dictamenes else [] for p, v in zip(preguntas, consultas)}
-    ajenos = {p["numero"]: buscar_otras(p["pregunta"], v) for p, v in zip(preguntas, consultas)}
-
-    def uno(modelo: str, p: dict, consulta) -> dict:
+    def uno(modelo: str, p: dict) -> dict:
         # El nombre depende de todo lo que lee el modelo: si cambia la ley o un dictamen, se vuelve a preguntar.
         # Lleva el número porque hay preguntas repetidas con el mismo texto y la misma respuesta oficial.
-        claves = primeros[p["numero"]]
-        elegidas = [max(range(len(fragmentos[c])), key=lambda i: float(vectores[c, i] @ consulta)) for c in claves]
-        articulos = con_remisiones([todos[c] for c in claves], [fragmentos[c][i] for c, i in zip(claves, elegidas)], todos)
-        articulos = sumar(articulos, ajenos[p["numero"]], todos)
-        leido = json.dumps([p["numero"], modelo, PROMPT, armar_mensajes(p["pregunta"], articulos, criterios[p["numero"]]), p["respuesta"]])
-        guardada = A_MEDIAS / f"{hashlib.sha256(leido.encode()).hexdigest()[:24]}.json"
+        articulos, dictamenes = leido[p["numero"]]
+        todo = json.dumps([p["numero"], modelo, PROMPT, armar_mensajes(p["pregunta"], articulos, dictamenes), p["respuesta"]])
+        guardada = A_MEDIAS / f"{hashlib.sha256(todo.encode()).hexdigest()[:24]}.json"
         if guardada.exists():
             return json.loads(guardada.read_text())
-        r = redactar(p["pregunta"], articulos, modelo, dictamenes=criterios[p["numero"]])
-        nota = corregir(p, articulos, r.texto, criterios[p["numero"]]) if r.texto else {"nota": "no_responde", "motivo": ""}
+        r = redactar(p["pregunta"], articulos, modelo, dictamenes=dictamenes)
+        nota = corregir(p, articulos, r.texto, dictamenes) if r.texto else {"nota": "no_responde", "motivo": ""}
         citados = {clave(a) for a in p["articulos"]}
         fila = {"numero": p["numero"], "pregunta": p["pregunta"], "respuesta": r.texto, **nota,
-                "dictamenes": [d["numero"] for d in criterios[p["numero"]]],
+                "dictamenes": [d["numero"] for d in dictamenes],
                 "tenia_el_articulo": bool(citados & {clave(a["articulo"]) for a in articulos}),
                 "segundos": round(r.segundos, 2), "entrada": r.tokens_entrada, "salida": r.tokens_salida}
         guardada.write_text(json.dumps(fila, ensure_ascii=False))
@@ -117,7 +129,7 @@ def main() -> None:
 
     A_MEDIAS.mkdir(exist_ok=True)
     with ThreadPoolExecutor(12 * len(modelos)) as pool:
-        tareas = {m: [pool.submit(uno, m, p, c) for p, c in zip(preguntas, consultas)] for m in modelos}
+        tareas = {m: [pool.submit(uno, m, p) for p in preguntas] for m in modelos}
         for modelo, pendientes in tareas.items():
             errores = [e for t in pendientes if (e := t.exception())]
             if errores:

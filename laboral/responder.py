@@ -121,14 +121,19 @@ def armar_mensajes(pregunta: str, articulos: list[dict], dictamenes: list[dict] 
             {"role": "user", "content": "\n\n".join(ley + criterios) + f"\n\n<pregunta>{pregunta}</pregunta>"}]
 
 
+def revisar(crudo: str, articulos: list[dict], dictamenes: list[dict] = []) -> str | None:
+    """El texto con sus citas comprobadas, o None si no se puede mostrar."""
+    crudo = re.sub(r"[\u202f\u00a0]", " ", crudo).replace("\u2011", "-").replace("**", "")
+    texto = ordenar_citas(crudo, {clave(a["articulo"]) for a in articulos}, {d["numero"]: d["id"] for d in dictamenes})
+    # Sin una cita válida no hay cómo comprobarla, así que no se muestra.
+    return texto if NO_ESTA not in crudo and "[[" in texto else None
+
+
 def redactar(pregunta: str, articulos: list[dict], modelo: str = MODELO, esfuerzo: str = "low",
              dictamenes: list[dict] = [], cliente=None) -> Respuesta:
     inicio = time.perf_counter()
     r = (cliente or cliente_deepinfra()).chat.completions.create(
         model=modelo, messages=armar_mensajes(pregunta, articulos, dictamenes), temperature=0, max_tokens=MAX_SALIDA,
         reasoning_effort=esfuerzo)
-    crudo = re.sub(r"[\u202f\u00a0]", " ", r.choices[0].message.content or "").replace("\u2011", "-").replace("**", "")
-    texto = ordenar_citas(crudo, {clave(a["articulo"]) for a in articulos}, {d["numero"]: d["id"] for d in dictamenes})
-    # Sin una cita válida no hay cómo comprobarla, así que no se muestra.
-    sirve = NO_ESTA not in crudo and "[[" in texto and r.choices[0].finish_reason == "stop"
-    return Respuesta(texto if sirve else None, time.perf_counter() - inicio, r.usage.prompt_tokens, r.usage.completion_tokens)
+    texto = revisar(r.choices[0].message.content or "", articulos, dictamenes) if r.choices[0].finish_reason == "stop" else None
+    return Respuesta(texto, time.perf_counter() - inicio, r.usage.prompt_tokens, r.usage.completion_tokens)
